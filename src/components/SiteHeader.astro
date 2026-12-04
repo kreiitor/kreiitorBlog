@@ -83,25 +83,25 @@ const active = (item: { href: string; section?: string }) => section ? item.sect
  .site-header { position: sticky; top: 0; z-index: 40; background: var(--color-glass); border-bottom: 1px solid var(--color-line); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); transition: background-color var(--dur-base) var(--ease-smooth),border-color var(--dur-base) var(--ease-smooth),box-shadow var(--dur-base) var(--ease-smooth); view-transition-name: site-header; }
  .site-header[data-scrolled="true"] { background: var(--color-glass-strong); box-shadow: 0 6px 20px -14px var(--color-head-shadow); }
  .header-inner { height: var(--header-height); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
- .brand { display: flex; gap: 11px; align-items: center; color: var(--color-ink); }
- .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--color-line); background: var(--color-surface); box-shadow: var(--shadow-whisper); transition: transform var(--dur-slow) var(--ease-out-expo),border-color var(--dur-base); }
- .brand-mark :global(svg) { width: 22px; height: 22px; display: block; }
+ .brand { display: flex; gap: 9px; align-items: center; color: var(--color-ink); }
+ .brand-mark { display: grid; place-items: center; width: 28px; height: 28px; transition: transform var(--dur-slow) var(--ease-out-expo); }
+ .brand-mark :global(svg) { width: 24px; height: 24px; display: block; }
  .brand-mark :global(.brand-ink) { fill: var(--color-ink); transition: fill var(--dur-base); }
  .brand-mark :global(.brand-accent) { fill: var(--color-vermilion); }
  .brand-mark :global(.brand-far-wing) { transition: fill-opacity var(--dur-base); }
- .brand:is(:hover,:focus-visible) .brand-mark { transform: translateY(-1px) rotate(-4deg); border-color: var(--color-accent); }
- .brand-name { display: flex; align-items: baseline; font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: .04em; line-height: 1.2; }
+ .brand:is(:hover,:focus-visible) .brand-mark { transform: translateY(-1px) rotate(-5deg); }
+ .brand-name { display: flex; align-items: baseline; font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: .04em; line-height: 1.2; }
  .brand-subtitle { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--color-line-strong); color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; white-space: nowrap; }
- .desktop-nav { display: flex; gap: 4px; align-items: center; padding: 4px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); box-shadow: var(--shadow-whisper); }
- .desktop-nav a { position: relative; z-index: 0; display: inline-flex; align-items: center; min-height: 34px; padding: 0 15px; border-radius: 999px; color: var(--color-ink-soft); font-size: 13.5px; font-weight: 500; transition: color var(--dur-base) var(--ease-smooth),background-color var(--dur-base) var(--ease-smooth); }
+ .desktop-nav { display: flex; gap: 4px; align-items: center; }
+ .desktop-nav a { position: relative; z-index: 0; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; color: var(--color-ink-soft); font-size: 13.5px; font-weight: 500; transition: color var(--dur-base) var(--ease-smooth),background-color var(--dur-base) var(--ease-smooth); }
  .desktop-nav a:is(:hover,:focus-visible) { color: var(--color-ink); background: var(--color-surface-soft); }
  .desktop-nav a[aria-current] { color: var(--color-nav-current-ink); background: var(--color-nav-current-bg); font-weight: 600; }
- .header-actions { display: flex; align-items: center; gap: 6px; }
- .header-search { display: flex; min-width: 44px; justify-content: center; min-height: 38px; gap: 8px; align-items: center; padding: 0 8px 0 14px; border: 1px solid var(--color-line-strong); border-radius: 999px; background: var(--color-surface); box-shadow: var(--shadow-whisper); color: var(--color-ink-soft); font-size: 13px; transition: color var(--dur-base),border-color var(--dur-base),background-color var(--dur-base); }
- .header-search:hover { color: var(--color-ink); border-color: var(--color-accent); background: var(--color-surface-soft); }
+ .header-actions { display: flex; align-items: center; gap: 4px; }
+ .header-search { display: flex; min-width: 44px; justify-content: center; min-height: 36px; gap: 8px; align-items: center; padding: 0 8px 0 13px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); box-shadow: var(--shadow-whisper); color: var(--color-ink-soft); font-size: 13px; transition: color var(--dur-base),border-color var(--dur-base),background-color var(--dur-base); }
+ .header-search:hover { color: var(--color-ink); border-color: var(--color-line-strong); background: var(--color-surface-soft); }
  kbd { padding: 1px 7px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface-soft); font-family: var(--font-mono); font-size: 10.5px; color: var(--color-ink-muted); }
- .header-github,.theme-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); box-shadow: var(--shadow-whisper); color: var(--color-ink-soft); transition: color var(--dur-base),background-color var(--dur-base),border-color var(--dur-base); }
- .header-github:hover,.theme-toggle:hover { color: var(--color-accent-strong); border-color: var(--color-accent); background: var(--color-surface-soft); }
+ .header-github,.theme-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; min-height: 38px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--color-ink-soft); transition: color var(--dur-base),background-color var(--dur-base),border-color var(--dur-base); }
+ .header-github:hover,.theme-toggle:hover { color: var(--color-accent-strong); border-color: var(--color-line); background: var(--color-surface); }
  .theme-toggle svg { display: none; transition: transform var(--dur-slow) var(--ease-out-expo); }
  .theme-toggle .icon-light { display: block; }
  .theme-toggle[data-pref="light"] .icon-dark,

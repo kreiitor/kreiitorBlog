@@ -74,16 +74,16 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
  </script>
 
  <div class="home-page" data-pagefind-ignore>
-  <!-- Row 1: Hero Bento (Left 1.85fr Intro + Right 1fr Status Card) -->
+  <!-- Row 1: Editorial Paper Hero + Floating Status Card -->
   <section class="page-shell bento-hero reveal" style="--d:0" aria-label="站点导言与近况">
-   <div class="porcelain-card hero-main">
+   <div class="hero-main">
     <div class="hero-top">
      <div class="hero-kicker-row">
       <span class="eyebrow">KREIITOR · AI4SE &amp; PERSONAL ARCHIVE</span>
       <span class="hero-issue">{siteConfig.location.split('，')[0]} · {issueCode}</span>
      </div>
      <h1 class="hero-title">
-      把读过的、试过的与生活里的光，<br />安静地收在同一处<span class="hero-seal" aria-hidden="true">。</span>
+      把读过的、试过的与生活里的光，<br class="hero-break" />安静地收在同一处<span class="hero-seal" aria-hidden="true">。</span>
      </h1>
      <p class="hero-bio">
       我是 <strong>{siteConfig.author}</strong>，{siteConfig.role}。白天在论文、程序分析与实验复现里整理秩序，晚上也留给做饭、两只小猫和旅途里的照片。
@@ -184,11 +184,13 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
     <div class="life-gallery">
      {homePhotos.map((p, idx) => (
       <a href={withBase(`/gallery/#photo-${idx + 1}`)} class="life-photo-tile" aria-label={`查看照片：${p.title}`}>
-       <picture>
-        <source type="image/avif" srcset={withBase(`/gallery/optimized/${stem(p.file)}-480.avif`)} />
-        <source type="image/webp" srcset={withBase(`/gallery/optimized/${stem(p.file)}-480.webp`)} />
-        <img src={withBase(`/gallery/${p.file}`)} alt={p.title} width={p.width} height={p.height} loading="lazy" decoding="async" />
-       </picture>
+       <span class="life-photo-media">
+        <picture>
+         <source type="image/avif" srcset={withBase(`/gallery/optimized/${stem(p.file)}-480.avif`)} />
+         <source type="image/webp" srcset={withBase(`/gallery/optimized/${stem(p.file)}-480.webp`)} />
+         <img src={withBase(`/gallery/${p.file}`)} alt={p.title} width={p.width} height={p.height} loading="lazy" decoding="async" />
+        </picture>
+       </span>
        <span class="life-photo-cap">
         <span class="life-photo-title">{p.title}</span>
         <span class="life-photo-no">0{idx + 1}</span>
@@ -229,7 +231,7 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
 
    <div class="monographs-grid">
     {series.map((item, idx) => (
-     <a href={withBase(`/notes/${item.entry.id}/`)} class="porcelain-card monograph-card">
+     <a href={withBase(`/notes/${item.entry.id}/`)} class="monograph-card">
       <div class="monograph-top">
        <span class="monograph-vol">VOL.{String(idx + 1).padStart(2, '0')}</span>
        <span class="monograph-count">{item.chapters.length} 篇</span>
@@ -317,7 +319,7 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
     </div>
 
     <nav class="topic-row" aria-label="常见话题">
-     {tags.slice(0, 5).map(item => <a href={withBase(`/tags/${encodeURIComponent(item.tag)}/`)}>{item.tag}</a>)}
+     {tags.slice(0, 4).map(item => <a href={withBase(`/tags/${encodeURIComponent(item.tag)}/`)}>{item.tag}</a>)}
      <a href={withBase('/projects/')} class="topic-projects">研究项目</a>
     </nav>
    </div>
@@ -374,16 +376,16 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
   transition: border-color var(--dur-base) var(--ease-smooth), box-shadow var(--dur-slow) var(--ease-out-expo), translate var(--dur-slow) var(--ease-out-expo);
  }
 
- /* ---------- Row 1: Hero Bento ---------- */
- .bento-hero { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
- .hero-main { padding: 34px 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+ /* ---------- Row 1: Editorial Hero + Status Card ---------- */
+ .bento-hero { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 36px; align-items: stretch; padding-block: 14px 8px; }
+ .hero-main { padding: 10px 8px 4px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
  .hero-kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
  .hero-issue { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
- .hero-title { margin-top: 16px; font-size: clamp(26px, 1.35rem + 1.3vw, 36px); line-height: 1.3; letter-spacing: -.015em; text-wrap: balance; }
+ .hero-title { margin-top: 18px; font-size: clamp(32px, 1.65rem + 1.55vw, 44px); line-height: 1.24; letter-spacing: -.02em; text-wrap: balance; }
  .hero-seal { color: var(--color-vermilion); }
- .hero-bio { margin-top: 14px; max-width: 56ch; color: var(--color-ink-soft); font-size: 15px; line-height: 1.82; }
+ .hero-bio { margin-top: 16px; max-width: 52ch; color: var(--color-ink-soft); font-size: 15.5px; line-height: 1.85; }
  .hero-bio strong { color: var(--color-ink); font-weight: 600; }
- .hero-foot { padding-top: 18px; border-top: 1px solid var(--color-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
+ .hero-foot { padding-top: 20px; border-top: 1px solid var(--color-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
  .socials { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
  .socials a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--color-line-strong); border-radius: 50%; background: var(--color-surface); color: var(--color-ink-soft); transition: color var(--dur-base), border-color var(--dur-base), background-color var(--dur-base); }
@@ -392,15 +394,17 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
  .hero-stats i { font-style: normal; color: var(--color-line-strong); }
 
  /* Status Card (近况 · 武汉) */
- .now-card { padding: 26px 26px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
- .now-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
- .now-head h2 { font-size: 19px; line-height: 1.3; }
+ .now-card { padding: 24px 26px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+ .now-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-line); }
+ .now-head h2 { font-size: 18px; line-height: 1.3; }
  .now-status { display: inline-flex; align-items: center; gap: 6px; color: var(--color-accent-strong); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
- .now-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); }
- .now-list { display: flex; flex-direction: column; gap: 10px; }
- .now-item { display: flex; flex-direction: column; gap: 3px; padding: 11px 14px; border-radius: var(--radius-inner); background: var(--color-surface-soft); border: 1px solid transparent; transition: border-color var(--dur-base), background-color var(--dur-base); }
- .now-item.is-life { background: var(--color-warm-soft); }
- a.now-item:is(:hover,:focus-visible) { border-color: var(--color-line-strong); }
+ .now-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-vermilion); }
+ .now-list { display: flex; flex-direction: column; }
+ .now-item { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 11px 10px; margin-inline: -10px; border-radius: var(--radius-inner); transition: background-color var(--dur-base); }
+ .now-item + .now-item { border-top: 1px solid var(--color-line); border-top-left-radius: 0; border-top-right-radius: 0; }
+ .now-item.is-life::before { content: ''; position: absolute; left: 0; top: 13px; bottom: 13px; width: 2px; border-radius: 2px; background: var(--color-warm); }
+ .now-item.is-life { padding-left: 14px; }
+ a.now-item:is(:hover,:focus-visible) { background: var(--color-surface-soft); }
  .now-label { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; }
  .now-item.is-life .now-label { color: var(--color-warm); font-weight: 600; }
  .now-text { color: var(--color-ink); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
@@ -421,7 +425,7 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
  @media (hover: hover) { .more:hover :global(svg) { translate: 3px 0; } }
 
  /* ---------- Row 2: Notes Table + Life Gallery ---------- */
- .bento-mid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 18px; margin-top: 20px; align-items: stretch; }
+ .bento-mid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 18px; margin-top: 32px; align-items: stretch; }
  .notes-panel,.life-panel { padding: 26px 28px 22px; display: flex; flex-direction: column; }
  .home-tag-filters { display: flex; flex-wrap: wrap; gap: 6px; }
  .home-tag-filters button { min-height: 30px; padding: 2px 11px; border: 1px solid var(--color-line); border-radius: 999px; background: transparent; color: var(--color-ink-muted); font-size: 12px; font-weight: 500; transition: background-color var(--dur-base), border-color var(--dur-base), color var(--dur-base); }
@@ -440,43 +444,51 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
 
  /* Life Gallery Panel */
  .life-eyebrow { color: var(--color-warm); }
- .life-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
- .life-photo-tile { position: relative; display: block; aspect-ratio: 4/3; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-inner); background: var(--color-surface-soft); }
- .life-photo-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out-expo); }
- @media (hover: hover) { .life-photo-tile:hover img { transform: scale(1.03); } }
- .life-photo-cap { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 4px 9px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); color: var(--color-ink); font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; transition: border-color var(--dur-base); }
- .life-photo-tile:is(:hover,:focus-visible) .life-photo-cap { border-color: var(--color-accent); }
- .life-photo-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
- .life-photo-no { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; flex-shrink: 0; }
+ .life-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 16px; }
+ .life-photo-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+ .life-photo-media { position: relative; display: block; aspect-ratio: 4/3; overflow: hidden; border-radius: var(--radius-inner); background: var(--color-surface-soft); }
+ .life-photo-media::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-hairline); pointer-events: none; }
+ .life-photo-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out-expo); }
+ @media (hover: hover) { .life-photo-tile:hover .life-photo-media img { transform: scale(1.03); } }
+ .life-photo-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-inline: 2px; font-size: 12px; line-height: 1.4; }
+ .life-photo-title { color: var(--color-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--dur-base); }
+ .life-photo-tile:is(:hover,:focus-visible) .life-photo-title { color: var(--color-accent-strong); }
+ .life-photo-no { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
- .life-essay-card { display: block; margin-top: 14px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid var(--color-line); border-radius: var(--radius-inner); background: var(--color-paper); transition: border-color var(--dur-base), background-color var(--dur-base); }
- a.life-essay-card:is(:hover,:focus-visible) { border-color: var(--color-line-strong); background: var(--color-surface-soft); }
+ .life-essay-card { display: block; margin-top: 16px; margin-bottom: 10px; padding: 14px 10px 12px; margin-inline: -10px; border-top: 1px solid var(--color-line); border-radius: var(--radius-inner); background: transparent; transition: background-color var(--dur-base); }
+ a.life-essay-card:is(:hover,:focus-visible) { background: var(--color-surface-soft); }
  .life-essay-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--color-warm); }
  .life-essay-meta time { color: var(--color-ink-muted); }
- .life-essay-card h3 { margin-top: 4px; font-size: 16px; line-height: 1.4; }
+ .life-essay-card h3 { margin-top: 4px; font-size: 16px; line-height: 1.4; transition: color var(--dur-base); }
+ a.life-essay-card:is(:hover,:focus-visible) h3 { color: var(--color-accent-strong); }
  .life-essay-card p { margin-top: 4px; color: var(--color-ink-soft); font-size: 13px; line-height: 1.68; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
  .life-essay-card.is-empty p { margin-top: 0; color: var(--color-ink-muted); }
 
- /* ---------- Row 3: Monographs Shelf ---------- */
- .monographs-section { margin-top: 36px; }
- .shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
- .shelf-head h2 { margin-top: 2px; font-size: 22px; line-height: 1.25; }
- .monographs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
- .monograph-card { display: flex; flex-direction: column; padding: 24px 26px; border-top: 2px solid var(--color-accent); }
+ /* ---------- Row 3: Monographs Shelf (Open Editorial Rules) ---------- */
+ .monographs-section { margin-top: 52px; }
+ .shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+ .shelf-head h2 { margin-top: 2px; font-size: 23px; line-height: 1.25; }
+ .monographs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1.5px solid var(--color-line-strong); border-bottom: 1px solid var(--color-line); }
+ .monograph-card { position: relative; display: flex; flex-direction: column; padding: 26px 26px 24px; border-left: 1px solid var(--color-line); transition: background-color var(--dur-base) var(--ease-smooth); }
+ .monograph-card:first-child { padding-left: 0; border-left: 0; }
+ .monograph-card:last-child { padding-right: 0; }
+ .monograph-card::before { content: ''; position: absolute; left: 0; right: 0; top: -1.5px; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out-expo); }
  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .monograph-card:hover { translate: 0 -2px; border-color: var(--color-line-strong); border-top-color: var(--color-accent); box-shadow: var(--shadow-lift); }
+  .monograph-card:hover::before { transform: scaleX(1); }
  }
  .monograph-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
  .monograph-vol { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
  .monograph-count { padding: 2px 10px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent-strong); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
- .monograph-card h3 { margin-top: 14px; font-size: 20px; line-height: 1.35; transition: color var(--dur-base); }
+ .monograph-card h3 { margin-top: 16px; font-size: 21px; line-height: 1.35; transition: color var(--dur-base); }
  .monograph-card:is(:hover,:focus-visible) h3 { color: var(--color-accent-strong); }
  .monograph-en { margin-top: 4px; color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; }
- .monograph-desc { margin-top: 12px; color: var(--color-ink-soft); font-size: 13.5px; line-height: 1.75; }
- .monograph-foot { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 16px; color: var(--color-accent-strong); font-size: 13px; font-weight: 600; }
+ .monograph-desc { margin-top: 12px; color: var(--color-ink-soft); font-size: 14px; line-height: 1.78; }
+ .monograph-foot { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; color: var(--color-accent-strong); font-size: 13px; font-weight: 600; }
+ .monograph-foot :global(svg) { transition: translate var(--dur-base) var(--ease-out-expo); }
+ @media (hover: hover) { .monograph-card:hover .monograph-foot :global(svg) { translate: 3px 0; } }
 
  /* ---------- Row 4: Projects ---------- */
- .projects-section { margin-top: 36px; }
+ .projects-section { margin-top: 48px; }
  .home-projects-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
  .home-project-card { display: flex; flex-direction: column; padding: 24px 26px; }
  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -538,19 +550,24 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
 
  /* ---------- Responsive Breakpoints (600 / 900 / 1100 + 420) ---------- */
  @media (max-width: 1100px) {
-  .bento-hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .bento-hero { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; }
   .bento-mid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .monograph-card { padding: 20px 22px; }
+  .monograph-card { padding: 22px 20px; }
   .outro-actions { grid-template-columns: minmax(0, 1fr); }
  }
  @media (max-width: 900px) {
   .bento-hero,.bento-mid,.monographs-grid,.home-projects-grid,.bento-foot { grid-template-columns: minmax(0, 1fr); }
-  .hero-main { padding: 28px 26px; }
+  .hero-main { padding: 6px 0 0; }
+  .monograph-card { padding: 22px 0; border-left: 0; }
+  .monograph-card + .monograph-card { border-top: 1px solid var(--color-line); }
+  .monograph-card::before { display: none; }
  }
  @media (max-width: 600px) {
   .home-page { padding-top: 18px; }
-  .hero-main,.now-card,.notes-panel,.life-panel,.monograph-card,.home-project-card,.timeline-panel,.outro-panel { padding: 20px; }
-  .hero-title { font-size: clamp(23px, 6.2vw, 26px); }
+  .bento-hero { gap: 22px; padding-block: 6px 0; }
+  .now-card,.notes-panel,.life-panel,.home-project-card,.timeline-panel,.outro-panel { padding: 20px; }
+  .hero-title { font-size: clamp(26px, 7vw, 31px); line-height: 1.28; }
+  .hero-break { display: none; }
   .feed-item a { grid-template-columns: 48px minmax(0, 1fr); gap: 6px 10px; padding: 13px 6px; margin-inline: -6px; }
   .feed-tag,.feed-read { display: none; }
   .months { gap: 4px; height: 132px; }
@@ -560,7 +577,7 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
   .outro-actions { grid-template-columns: minmax(0, 1fr); }
  }
  @media (max-width: 420px) {
-  .hero-main,.now-card,.notes-panel,.life-panel,.monograph-card,.home-project-card,.timeline-panel,.outro-panel { padding: 18px; }
+  .now-card,.notes-panel,.life-panel,.home-project-card,.timeline-panel,.outro-panel { padding: 18px; }
   .hero-foot { flex-direction: column; align-items: flex-start; }
   .months { gap: 3px; height: 120px; }
   .month { font-size: 10px; }
