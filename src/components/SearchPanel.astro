@@ -181,16 +181,16 @@ const topics = getTagSummaries(posts,[]).slice(0,6);
  .search-form { display: flex; gap: 10px; margin-top: 30px; } .search-form button { flex-shrink: 0; }
  .search-form input { font-size: 16px; }
  .search-panel > [data-search-root]:first-child .search-form { margin-top: 0; }
- .search-suggestions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; font-size: 12px; color: var(--color-ink-soft); }
- .search-suggestions button { min-height: 40px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-surface); padding: 4px 12px; }
+ .search-suggestions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; font-size: 12px; color: var(--color-ink-muted); }
+ .search-suggestions button { min-height: 32px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink-soft); padding: 2px 12px; font-size: 12.5px; transition: border-color var(--dur-base), background-color var(--dur-base), color var(--dur-base); }
  .search-suggestions button:hover { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-strong); }
- .search-status { border-top: 1px solid var(--color-line); margin-top: 28px; padding-top: 20px; font-size: 13px; color: var(--color-ink-soft); }
+ .search-status { border-top: 1px solid var(--color-line); margin-top: 24px; padding-top: 18px; font-size: 13px; color: var(--color-ink-muted); }
  .search-types { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
- .search-types button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-control); color: var(--color-ink-soft); font-size: 13px; transition: color var(--dur-base),background-color var(--dur-base),border-color var(--dur-base); }
- .search-types button span { font-size: 12px; opacity: .75; font-variant-numeric: tabular-nums; }
+ .search-types button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 3px 12px; border: 1px solid var(--color-line); border-radius: var(--radius-control); color: var(--color-ink-soft); font-size: 13px; transition: color var(--dur-base),background-color var(--dur-base),border-color var(--dur-base); }
+ .search-types button span { font-family: var(--font-mono); font-size: 11.5px; opacity: .75; font-variant-numeric: tabular-nums; }
  .search-types button:hover { color: var(--color-ink); border-color: var(--color-line-strong); }
- .search-types button[aria-pressed="true"] { color: var(--color-on-primary); background: var(--color-primary); border-color: var(--color-primary); }
- @media (pointer: coarse) { .search-types button { min-height: 44px; } }
+ .search-types button[aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); border-color: var(--color-accent); font-weight: 600; }
+ @media (pointer: coarse) { .search-types button,.search-suggestions button { min-height: 44px; } }
  .search-result { position: relative; padding: 24px 0; border-bottom: 1px solid var(--color-line); transition: background-color var(--dur-fast) var(--ease-smooth); }
  .search-result::before { content: ''; position: absolute; left: -14px; top: 18px; bottom: 18px; width: 2px; border-radius: 2px; background: var(--color-accent); transform: scaleY(0); transition: transform var(--dur-base) var(--ease-out-expo); }
  /* 键盘上下键移动时，整条结果都要能看出“当前选中”，不止链接上的焦点框。 */

@@ -44,13 +44,14 @@ import Icon from './Icon.astro';
  updateScroll();
 </script>
 <style is:global>
- .back-to-top { position: fixed; bottom: 28px; right: 28px; z-index: 30; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--color-line-strong); border-radius: 50%; background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-soft); opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity var(--dur-base) var(--ease-smooth),visibility var(--dur-base) var(--ease-smooth),translate var(--dur-base) var(--ease-out-expo),background-color var(--dur-base) var(--ease-smooth),color var(--dur-base) var(--ease-smooth),border-color var(--dur-base) var(--ease-smooth); }
+ .back-to-top { position: fixed; bottom: 28px; right: 28px; z-index: 30; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-surface); color: var(--color-ink-soft); box-shadow: inset 0 1px 0 var(--color-glass-rim), var(--shadow-soft); opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity var(--dur-base) var(--ease-smooth),visibility var(--dur-base) var(--ease-smooth),translate var(--dur-base) var(--ease-out-expo),background-color var(--dur-base) var(--ease-smooth),color var(--dur-base) var(--ease-smooth),border-color var(--dur-base) var(--ease-smooth),box-shadow var(--dur-base) var(--ease-smooth); }
+ .back-to-top svg { transition: transform var(--dur-base) var(--ease-out-expo); }
  .back-to-top[data-visible="true"] { opacity: 1; visibility: visible; translate: 0 0; }
  .back-to-top:is(:hover,:focus-visible) { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
- @media (hover: hover) { .back-to-top[data-visible="true"]:hover { translate: 0 -2px; box-shadow: var(--shadow-lift); } }
+ @media (hover: hover) { .back-to-top[data-visible="true"]:hover { translate: 0 -2px; box-shadow: var(--shadow-lift); } .back-to-top:hover svg { transform: translateY(-1.5px); } }
  .back-to-top:active { translate: 0 1px; }
  @view-transition { navigation: auto; }
- ::view-transition-old(root),::view-transition-new(root) { animation-duration: var(--dur-base); }
+ ::view-transition-old(root),::view-transition-new(root) { animation-duration: var(--dur-base); animation-timing-function: var(--ease-smooth); }
  @media (max-width: 600px) { .back-to-top { width: 44px; height: 44px; right: 16px; bottom: 18px; } }
  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 </style>

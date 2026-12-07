@@ -15,8 +15,8 @@ const projects = getProjects(await getCollection('projects'));
 <style>
  .projects-body { margin-top: 48px; }
  .projects-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
- .project-note { margin-top: 24px; padding: 20px 24px; border: 1px dashed var(--color-line-strong); border-radius: var(--radius-card); background: transparent; font-size: 14px; color: var(--color-ink-soft); }
- .project-note span { font-size: 20px; margin-right: 8px; color: var(--color-accent); }
+ .project-note { margin-top: 36px; max-width: 44em; padding: 4px 0 4px 18px; border-left: 2px solid var(--color-accent); font-size: 14px; line-height: 1.8; color: var(--color-ink-soft); }
+ .project-note span { display: none; }
  @media (max-width: 600px) { .projects-body { margin-top: 48px; }
  .projects-grid { grid-template-columns: 1fr; } }
 </style>

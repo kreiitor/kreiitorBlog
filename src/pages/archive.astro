@@ -23,7 +23,7 @@ const labels = Object.fromEntries(Object.entries(sections).map(([key, item]) => 
     {groups.map(group => <div class="archive-nav-year"><p>{group.year}</p><ol>{group.months.map(month => <li><a href={`#${month.id}`} data-month-link><span>{month.month} 月</span><span class="archive-nav-bar" aria-hidden="true" style={`--share:${month.items.length / busiest}`}></span><span class="archive-nav-count">{month.items.length}</span></a></li>)}</ol></div>)}
    </nav>
    <div class="archive-list">{groups.map(group => <section class="archive-year" aria-label={`${group.year} 年札记`}>
-    <div class="archive-year-heading"><h2>{group.year}</h2><span>{group.items.length} 篇札记</span></div>
+    <div class="archive-year-heading"><h2>{group.year}<span class="archive-year-seal" aria-hidden="true"></span></h2><span>{group.items.length} 篇札记</span></div>
     {group.months.map(month => <section class="archive-month" id={month.id} data-archive-month><h3>{month.month} 月 <span>{month.items.length} 篇</span></h3><div>{month.items.map(post => <a href={withBase(`/blog/${post.id}/`)} class="archive-row"><time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.getUTCDate()} 日</time><h4>{post.data.title}</h4><span class="archive-category" data-category={post.data.category}>{labels[post.data.category]}</span></a>)}</div></section>)}
    </section>)}</div>
   </section>
@@ -65,20 +65,22 @@ const labels = Object.fromEntries(Object.entries(sections).map(([key, item]) => 
  .archive-nav a[aria-current] { color: var(--color-accent-strong); font-weight: 600; }
  .archive-nav a[aria-current] .archive-nav-bar { background: var(--color-accent); }
  .archive-year + .archive-year { margin-top: 48px; }
- .archive-year-heading { display: flex; align-items: baseline; gap: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--color-line); }
- .archive-year-heading h2 { font-family: var(--font-editorial); font-size: clamp(48px,6vw,76px); line-height: 1.1; font-weight: 500; color: transparent; -webkit-text-stroke: 1px var(--color-ink); font-variant-numeric: tabular-nums; }
- .archive-year-heading > span,.archive-month h3 span { font-family: var(--font-sans); font-size: 13px; font-weight: 400; color: var(--color-ink-soft); }
+ .archive-year-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 14px; border-bottom: 1.5px solid var(--color-line-strong); }
+ .archive-year-heading h2 { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--font-editorial); font-size: clamp(36px,4.2vw,52px); line-height: 1.05; font-weight: 500; letter-spacing: -.03em; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+ .archive-year-seal { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--color-vermilion); transform: translateY(-2px); }
+ .archive-year-heading > span,.archive-month h3 span { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
  /* 根元素的 scroll-padding-top 已含页头高度，这里抵掉多出的 32px，让月份标题落在吸顶位置。 */
  .archive-month { scroll-margin-top: -32px; }
  /* 最早的月份在页面末尾，留够高度它才能被滚到页头下方。 */
  .archive-year:last-child .archive-month:last-child { min-height: calc(100svh - var(--header-height)); }
- .archive-month h3 { position: sticky; top: var(--header-height); z-index: 1; display: flex; gap: 16px; align-items: baseline; padding-block: 18px; font-size: 20px; background: var(--color-paper); border-bottom: 1px solid var(--color-line); }
- .archive-row { display: grid; grid-template-columns: 45px minmax(0,1fr) auto; gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--color-line); }
- .archive-row time { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
- .archive-row h4 { font-family: var(--font-sans); font-size: 15px; line-height: 1.9; font-weight: 500; transition: color var(--dur-base),translate var(--dur-base) var(--ease-out-expo); }
- .archive-row:is(:hover,:focus-visible) h4 { translate: 4px 0; color: var(--color-accent); }
- .archive-category { color: var(--color-ink-muted); font-size: 12.5px; white-space: nowrap; }
- .archive-category[data-category="writing"] { color: var(--color-ink-soft); }
+ .archive-month h3 { position: sticky; top: var(--header-height); z-index: 1; display: flex; gap: 12px; align-items: baseline; padding-block: 16px 12px; font-size: 19px; background: var(--color-paper); border-bottom: 1px solid var(--color-line); }
+ .archive-row { display: grid; grid-template-columns: 45px minmax(0,1fr) auto; gap: 16px; align-items: baseline; padding: 14px 12px; margin-inline: -12px; border-bottom: 1px solid var(--color-line); transition: background-color var(--dur-base) var(--ease-smooth); }
+ .archive-row:is(:hover,:focus-visible) { background: var(--color-surface); }
+ .archive-row time { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+ .archive-row h4 { font-family: var(--font-sans); font-size: 15px; line-height: 1.75; font-weight: 500; transition: color var(--dur-base),translate var(--dur-base) var(--ease-out-expo); }
+ .archive-row:is(:hover,:focus-visible) h4 { translate: 3px 0; color: var(--color-accent-strong); }
+ .archive-category { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+ .archive-category[data-category="writing"] { color: var(--color-warm); }
  @media (max-width: 900px) { .archive-layout { gap: 36px; grid-template-columns: 160px minmax(0,1fr); } .archive-nav a { grid-template-columns: 40px minmax(0,1fr) 20px; gap: 8px; } }
  @media (max-width: 600px) {
   .archive-layout { grid-template-columns: 1fr; margin-top: 28px; gap: 24px; }
@@ -89,7 +91,7 @@ const labels = Object.fromEntries(Object.entries(sections).map(([key, item]) => 
   .archive-nav ol { display: flex; gap: 6px; }
   .archive-nav a { display: inline-flex; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-surface); white-space: nowrap; }
   .archive-nav-bar { display: none; }
-  .archive-row { gap: 10px; grid-template-columns: 40px minmax(0,1fr); }
+  .archive-row { gap: 10px; padding-inline: 0; margin-inline: 0; border-radius: 0; grid-template-columns: 40px minmax(0,1fr); }
   .archive-category { display: none; }
  }
 </style>

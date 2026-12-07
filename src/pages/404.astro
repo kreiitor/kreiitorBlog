@@ -11,21 +11,24 @@ const recent = getPublishedPosts(await getCollection('posts')).slice(0, 3);
  <div data-pagefind-ignore>
   <PageIntro eyebrow="404 / An unwritten page" title="这一页，还没有写下。" mark="detour"><p>你访问的页面可能已移动，或者暂时未公开。<br/>换个关键词找找，或者从最近写下的内容重新出发。</p></PageIntro>
   <section class="page-shell not-found">
-   <form class="not-found-search" action={withBase('/search/')} method="get" role="search">
-    <label class="sr-only" for="not-found-query">搜索关键词</label>
-    <input id="not-found-query" type="search" name="q" class="zen-input" placeholder="线性模型、LLM、论文阅读…" autocomplete="off"/>
-    <button type="submit" class="zen-btn zen-btn-primary">搜索 →</button>
-   </form>
-   <div class="not-found-recent">
-    <h2 class="eyebrow">最近写下</h2>
-    <ul>{recent.map(post => <li><a href={withBase(`/blog/${post.id}/`)}><span>{post.data.title}</span><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time></a></li>)}</ul>
+   <div class="not-found-inner">
+    <form class="not-found-search" action={withBase('/search/')} method="get" role="search">
+     <label class="sr-only" for="not-found-query">搜索关键词</label>
+     <input id="not-found-query" type="search" name="q" class="zen-input" placeholder="线性模型、LLM、论文阅读…" autocomplete="off"/>
+     <button type="submit" class="zen-btn zen-btn-primary">搜索 →</button>
+    </form>
+    <div class="not-found-recent">
+     <h2 class="eyebrow">最近写下</h2>
+     <ul>{recent.map(post => <li><a href={withBase(`/blog/${post.id}/`)}><span>{post.data.title}</span><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time></a></li>)}</ul>
+    </div>
+    <div class="not-found-actions"><a href={withBase('/')} class="zen-btn zen-btn-secondary">回到首页</a><a href={withBase('/archive/')} class="text-link">浏览时间归档 →</a></div>
    </div>
-   <div class="not-found-actions"><a href={withBase('/')} class="zen-btn zen-btn-secondary">回到首页</a><a href={withBase('/archive/')} class="text-link">浏览时间归档 →</a></div>
   </section>
  </div>
 </BaseLayout>
 <style>
- .not-found { max-width: 720px; margin-top: 40px; }
+ .not-found { margin-top: 40px; }
+ .not-found-inner { max-width: 720px; }
  .not-found-search { display: flex; gap: 10px; }
  .not-found-search button { flex-shrink: 0; }
  .not-found-recent { margin-top: 40px; }

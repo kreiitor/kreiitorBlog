@@ -17,7 +17,7 @@ const initial = new Set(posts.slice(0,12).map(post => post.id));
 </div>
 <style>
  .post-list { border-top: 1px solid var(--color-line); }
- .post-row { position: relative; display: grid; grid-template-columns: minmax(0,1fr) 40px; align-items: center; gap: 24px; padding: 22px 16px; margin-inline: -16px; border-radius: var(--radius-card); border-bottom: 1px solid var(--color-line); transition: background-color var(--dur-base) var(--ease-smooth); }
+ .post-row { position: relative; display: grid; grid-template-columns: minmax(0,1fr) 40px; align-items: center; gap: 24px; padding: 22px 16px; margin-inline: -16px; border-bottom: 1px solid var(--color-line); transition: background-color var(--dur-base) var(--ease-smooth); }
  .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
  .row-category { color: var(--color-accent-strong); font-family: var(--font-sans); font-weight: 600; }
  .post-row h2 { margin-top: 8px; font-size: 21px; line-height: 1.42; transition: color var(--dur-base) var(--ease-smooth); }

@@ -19,6 +19,7 @@ const day = (date: Date) => `${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 
      <a href={withBase(`/blog/${post.id}/`)}>
       <time datetime={post.data.pubDate.toISOString()}><span>{post.data.pubDate.getUTCFullYear()}</span>{day(post.data.pubDate)}</time>
       <span class="jotting-body"><span class="jotting-title">{post.data.title}</span><span class="jotting-text">{post.data.description}</span></span>
+      <span class="jotting-arrow" aria-hidden="true">→</span>
      </a>
     </li>)}
    </ol> : <p class="jottings-empty">还没有写下什么。</p>}
@@ -27,21 +28,25 @@ const day = (date: Date) => `${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 
 </BaseLayout>
 <style>
  .jottings-section { margin-top: 56px; }
- .jottings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 14px; margin-bottom: 8px; border-bottom: 1px solid var(--color-line-strong); }
+ .jottings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 14px; margin-bottom: 8px; border-bottom: 1.5px solid var(--color-line-strong); }
  .jottings-head h2 { font-size: clamp(22px,1rem + .8vw,28px); }
- .jottings-head span { color: var(--color-ink-muted); font-size: 13px; }
+ .jottings-head span { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
  .jottings-list { margin: 0; padding: 0; list-style: none; }
- .jottings-list a { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--color-line); }
+ .jottings-list a { display: grid; grid-template-columns: 112px minmax(0,1fr) auto; align-items: start; gap: 24px; padding: 22px 14px; margin-inline: -14px; border-bottom: 1px solid var(--color-line); transition: background-color var(--dur-base) var(--ease-smooth); }
+ .jottings-list a:is(:hover,:focus-visible) { background: var(--color-surface); }
  .jottings-list time { color: var(--color-ink-muted); font-size: 13px; font-variant-numeric: tabular-nums; line-height: 1.7; }
  .jottings-list time span { display: block; color: var(--color-ink-soft); font-family: var(--font-mono); font-size: 12px; }
  .jotting-body { display: grid; gap: 6px; min-width: 0; }
- .jotting-title { font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.5; transition: color var(--dur-base); }
+ .jotting-title { font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.5; transition: color var(--dur-base), translate var(--dur-base) var(--ease-out-expo); }
  .jotting-text { color: var(--color-ink-soft); font-size: 14.5px; line-height: 1.8; }
- .jottings-list a:is(:hover,:focus-visible) .jotting-title { color: var(--color-accent-strong); }
+ .jotting-arrow { padding-top: 4px; color: var(--color-ink-muted); font-family: var(--font-mono); transition: color var(--dur-base), transform var(--dur-base) var(--ease-out-expo); }
+ .jottings-list a:is(:hover,:focus-visible) .jotting-title { color: var(--color-accent-strong); translate: 3px 0; }
+ .jottings-list a:is(:hover,:focus-visible) .jotting-arrow { color: var(--color-accent-strong); transform: translateX(3px); }
  .jottings-empty { padding: 28px 0; color: var(--color-ink-muted); font-size: 14px; }
  @media (max-width: 600px) {
   .jottings-section { margin-top: 36px; }
-  .jottings-list a { grid-template-columns: minmax(0,1fr); gap: 6px; padding: 18px 0; }
+  .jottings-list a { grid-template-columns: minmax(0,1fr); gap: 6px; padding: 18px 0; margin-inline: 0; border-radius: 0; }
   .jottings-list time span { display: inline; margin-right: 6px; }
+  .jotting-arrow { display: none; }
  }
 </style>

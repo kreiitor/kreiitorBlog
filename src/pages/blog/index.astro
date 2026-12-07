@@ -25,6 +25,8 @@ const filters = [{ key: 'all', label: '全部', count: posts.length }, ...[...ta
  </div>
 </BaseLayout>
 <script>
+ import { attachSegmentedGlider } from '../../utils/segmented-glider';
+ const filterTabs = document.querySelector<HTMLElement>('.filter-tabs');
  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]'));
  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-post-row]'));
  const status = document.querySelector('[data-filter-status]');
@@ -34,6 +36,7 @@ const filters = [{ key: 'all', label: '全部', count: posts.length }, ...[...ta
  const pagination = document.querySelector<HTMLElement>('[data-list-pagination]');
  const pageSize = 12;
  let tag = 'all', page = 1;
+ const syncGlider = attachSegmentedGlider(filterTabs);
  function apply() {
   const selected = rows.filter(row => tag === 'all' || (row.dataset.tags ?? '').split('|').includes(tag));
   const pages = Math.max(1,Math.ceil(selected.length / pageSize));
@@ -41,6 +44,7 @@ const filters = [{ key: 'all', label: '全部', count: posts.length }, ...[...ta
   const visible = new Set(selected.slice((page - 1) * pageSize,page * pageSize));
   rows.forEach(row => { row.hidden = !visible.has(row); });
   buttons.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.tagFilter === tag)));
+  syncGlider?.();
   if (status) status.textContent = tag === 'all' ? `${selected.length} 篇札记 · 按时间排列` : `${selected.length} 篇带「${tag}」标签的札记`;
   if (previous) previous.disabled = page === 1;
   if (next) next.disabled = page === pages;
@@ -78,10 +82,12 @@ const filters = [{ key: 'all', label: '全部', count: posts.length }, ...[...ta
  :global(::view-transition-group(*.post-row)) { animation-duration: var(--dur-slow); animation-timing-function: var(--ease-out-expo); }
  :global(::view-transition-old(*.post-row)),:global(::view-transition-new(*.post-row)) { animation-duration: var(--dur-base); }
  .blog-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
- .filter-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); box-shadow: var(--shadow-whisper); }
- .filter-tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border-radius: var(--radius-control); color: var(--color-ink-soft); font-size: 13.5px; font-weight: 500; transition: color var(--dur-base), background-color var(--dur-base), box-shadow var(--dur-base); }
- .filter-tabs button:not([aria-pressed="true"]):hover { color: var(--color-ink); background: var(--color-surface-soft); }
- .filter-tabs button[aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent); font-weight: 600; }
+ .filter-tabs { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); box-shadow: inset 0 1px 0 var(--color-glass-rim), var(--shadow-whisper); }
+ .filter-tabs :global(.segmented-glider) { position: absolute; top: 0; left: 0; border-radius: var(--radius-control); background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent); pointer-events: none; z-index: 0; opacity: 0; transition: transform 320ms var(--ease-out-expo), width 320ms var(--ease-out-expo), height 320ms var(--ease-out-expo), opacity var(--dur-fast); }
+ .filter-tabs button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px; border-radius: var(--radius-control); background: transparent; color: var(--color-ink-soft); font-size: 13.5px; font-weight: 500; transition: color var(--dur-base), background-color var(--dur-base), box-shadow var(--dur-base); }
+ .filter-tabs button:not([aria-pressed="true"]):hover { color: var(--color-ink); }
+ .filter-tabs button[aria-pressed="true"] { color: var(--color-accent-strong); font-weight: 600; }
+ .filter-tabs:not([data-glider-ready]) button[aria-pressed="true"] { background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent); }
  .filter-tabs span { font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; opacity: .78; }
  .filter-status { font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-muted); margin: 26px 0 12px; }
  .filter-status-tags { display: none; }
