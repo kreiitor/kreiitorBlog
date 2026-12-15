@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
  <rect width="1200" height="630" fill="#f4f3ef"/>
- <rect x="48" y="48" width="1104" height="534" rx="16" fill="#ffffff" stroke="#e4e2db" stroke-width="1.5"/>
- <rect x="48" y="48" width="1104" height="4" rx="2" fill="#2f5268"/>
+ <image x="302" y="65" width="1320" height="440" xlink:href="wuhan.webp"/>
  <!-- Origami crane mark -->
- <g transform="translate(96 96) scale(0.95)">
-  <path d="M19 40 32 32 45 40 32 51z" fill="#18181b"/>
-  <path d="M20.5 39 32 33 15 5z" fill="#18181b"/>
-  <path d="M32 33 43.5 39 49 5z" fill="#18181b" fill-opacity=".46"/>
-  <path d="M17 39.5 29 49 8 20z" fill="#18181b"/>
-  <path d="M8 20 12.5 22.5 4 30z" fill="#b43b24"/>
-  <path d="M47 39.5 35 49 59 22z" fill="#18181b"/>
+ <g transform="translate(74 76) scale(0.88)">
+  <path d="M19 40 32 32 45 40 32 51z" fill="#1b2b32"/>
+  <path d="M20.5 39 32 33 15 5z" fill="#1b2b32"/>
+  <path d="M32 33 43.5 39 49 5z" fill="#1b2b32" fill-opacity=".46"/>
+  <path d="M17 39.5 29 49 8 20z" fill="#1b2b32"/>
+  <path d="M8 20 12.5 22.5 4 30z" fill="#bd432c"/>
+  <path d="M47 39.5 35 49 59 22z" fill="#1b2b32"/>
  </g>
- <text x="176" y="132" font-family="monospace" font-size="18" font-weight="600" letter-spacing="2" fill="#2f5268">SENBAZURU · RESEARCH &amp; LIFE ARCHIVE</text>
- <text x="96" y="290" font-family="Georgia, 'Songti SC', serif" font-size="72" font-weight="700" fill="#18181b">千羽 · senbazuru</text>
- <text x="96" y="366" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="26" fill="#3f3f46">AI for Software Engineering · Research · Learning</text>
- <line x1="96" y1="454" x2="1104" y2="454" stroke="#e4e2db" stroke-width="1"/>
- <text x="96" y="510" font-family="monospace" font-size="20" fill="#57575e">kreiitor.github.io/kreiitorBlog</text>
- <text x="1104" y="510" text-anchor="end" font-family="monospace" font-size="20" fill="#2f5268">WUHAN · VOL. 2026</text>
+ <text x="145" y="111" font-family="Georgia,serif" font-size="30" fill="#1b2b32">kreiitor</text>
+ <text x="72" y="317" font-family="SimSun,'Songti SC',serif" font-size="132" font-weight="700" letter-spacing="10" fill="#1b2b32">千羽</text>
+ <circle cx="380" cy="308" r="11" fill="#bd432c"/>
+ <text x="79" y="396" font-family="Georgia,serif" font-style="italic" font-size="62" fill="#24576a">senbazuru</text>
+ <path d="M80 520H1120" stroke="#bdc8c6" stroke-width="1.5"/>
+ <text x="80" y="571" font-family="Georgia,serif" font-size="26" fill="#394b53">AI for Software Engineering</text>
+ <text x="1120" y="571" text-anchor="end" font-family="monospace" font-size="22" fill="#394b53">kreiitor.github.io/kreiitorBlog</text>
 </svg>

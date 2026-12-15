@@ -14,9 +14,9 @@ export const siteConfig = {
 		{ label: 'Email', href: 'mailto:kreiitor@foxmail.com' },
 	],
 	nowItems: [
-		{ label: '正在研究', text: 'Repo-level Issue Localization', tone: 'study' as const, href: '/projects/issue-localization-benchmark/' },
-		{ label: '长卷更新', text: 'Transformer 原理 · 8 篇整理完成', tone: 'study' as const, href: '/notes/transformer/' },
-		{ label: '手边生活', text: '20 道家常菜顺序 · 两只小猫', tone: 'life' as const, href: '/jottings/' },
+		{ label: '正在研究', text: 'Repo-level Issue Localization', icon: 'research' as const, href: '/projects/issue-localization-benchmark/' },
+		{ label: '长卷更新', text: 'Transformer 原理已更新 8 篇', icon: 'book' as const, href: '/notes/transformer/' },
+		{ label: '手边生活', text: '20 道家常菜和两只小猫', icon: 'coffee' as const, href: '/jottings/' },
 	],
 };
 
@@ -24,6 +24,7 @@ export const navLinks = [
 	{ label: '首页', href: '/' },
 	{ label: '札记', href: '/blog/', section: 'knowledge' },
 	{ label: '长卷', href: '/notes/', section: 'course' },
+	{ label: '项目', href: '/projects/' },
 	{ label: '闲笔', href: '/jottings/', section: 'writing' },
 	{ label: '关于', href: '/about/' },
 ];

@@ -8,15 +8,14 @@ const projects = getProjects(await getCollection('projects'));
 ---
 <BaseLayout title="研究项目" description="论文复现、评测基准与实验工作台。">
  <div data-pagefind-ignore>
-  <PageIntro eyebrow="Research & practice / Selected projects" title="从想法，到实践。" mark="project"><p>用实验检验判断，用工具沉淀方法。<br/>这里记录论文复现、评测基准和持续迭代的研究工作台。</p></PageIntro>
-  <section class="page-shell projects-body"><div class="projects-grid">{projects.map(project => <ProjectCard headingLevel="h2" project={project}/>)}</div><p class="project-note"><span aria-hidden="true">↳</span> 项目不必一步到位。每次复现、每份实验记录，都是下一次探索的起点。</p></section>
+  <PageIntro title="研究项目" mark="project">
+   <p>这里记录代码定位评测和论文复现的实验设计、运行环境与结果分析。</p>
+  </PageIntro>
+  <section class="page-shell projects-body" aria-label="项目列表">
+   {projects.map(project => <ProjectCard headingLevel="h2" project={project}/>)}
+  </section>
  </div>
 </BaseLayout>
 <style>
- .projects-body { margin-top: 48px; }
- .projects-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
- .project-note { margin-top: 36px; max-width: 44em; padding: 4px 0 4px 18px; border-left: 2px solid var(--color-accent); font-size: 14px; line-height: 1.8; color: var(--color-ink-soft); }
- .project-note span { display: none; }
- @media (max-width: 600px) { .projects-body { margin-top: 48px; }
- .projects-grid { grid-template-columns: 1fr; } }
+ .projects-body { margin-top: 14px; }
 </style>

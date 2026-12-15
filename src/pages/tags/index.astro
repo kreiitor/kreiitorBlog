@@ -8,11 +8,11 @@ const tags = getTagSummaries(await getCollection('posts'),await getCollection('p
 // 5 篇以上的话题是站点的主干，单独成栏；其余按出现频次排成紧凑的索引。
 const major = tags.filter(tag => tag.count >= 5);
 const minor = tags.filter(tag => tag.count < 5);
-const label = (tag: typeof tags[number]) => [tag.postCount > 0 && `${tag.postCount} 篇札记`,tag.projectCount > 0 && `${tag.projectCount} 个项目`].filter(Boolean).join(' · ');
+const label = (tag: typeof tags[number]) => [tag.postCount > 0 && `${tag.postCount} 篇文章`,tag.projectCount > 0 && `${tag.projectCount} 个项目`].filter(Boolean).join(' · ');
 ---
 <BaseLayout title="话题索引" description="沿着研究、数学与工程实践的话题，找到下一篇值得读的札记。">
  <div data-pagefind-ignore>
-  <PageIntro eyebrow="Follow a thread / Topics" title="话题索引" mark="network"><p>从 {tags.length} 个话题中，找到下一条线索。常写的话题在前，偶尔提到的收在后面。</p></PageIntro>
+  <PageIntro title="话题索引" mark="network"><p>{tags.length} 个话题，按文章和项目总数排列。</p></PageIntro>
   <section class="page-shell topics-major" aria-labelledby="major-topics">
    <h2 id="major-topics" class="eyebrow topics-label">常写的话题 · {major.length}</h2>
    <div class="topics-grid">{major.map(tag => <a class="topic-entry" href={withBase(`/tags/${encodeURIComponent(tag.tag)}/`)}><h3>{tag.tag}</h3><p>{label(tag)}</p><span class="topic-bar" aria-hidden="true" style={`--share:${Math.min(1,tag.count / major[0].count)}`}></span></a>)}</div>
@@ -36,7 +36,7 @@ const label = (tag: typeof tags[number]) => [tag.postCount > 0 && `${tag.postCou
  .topic-entry:is(:hover,:focus-visible) h3 { color: var(--color-accent-strong); }
  .topic-entry:is(:hover,:focus-visible) .topic-bar { opacity: 1; }
  .topic-cloud { display: flex; flex-wrap: wrap; gap: 8px 9px; margin-top: 20px; padding: 0; list-style: none; }
- .topic-cloud a { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 3px 12px; border: 1px solid var(--color-line); border-radius: var(--radius-inner); background: color-mix(in srgb, var(--color-surface) 72%, transparent); color: var(--color-ink-soft); font-size: 13px; transition: color var(--dur-base),border-color var(--dur-base),background-color var(--dur-base); }
+ .topic-cloud a { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 3px 12px; border-bottom: 1px solid var(--color-line); color: var(--color-ink-soft); font-size: 13px; transition: color var(--dur-base),border-color var(--dur-base),background-color var(--dur-base); }
  .topic-cloud a span { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
  .topic-cloud a:is(:hover,:focus-visible) { color: var(--color-accent-strong); border-color: var(--color-accent); background: var(--color-accent-soft); }
  @media (pointer: coarse) { .topic-cloud a { min-height: 44px; } }

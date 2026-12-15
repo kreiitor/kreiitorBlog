@@ -43,13 +43,6 @@ const srcset = (photo: typeof photos[number], format: 'avif' | 'webp') =>
  const preloaded = new Set<string>();
  let current = 0;
  let trigger: HTMLAnchorElement | undefined;
- // 缩略图加载完成后再淡入；加载前露出相框底色，而不是一块白。
- document.querySelectorAll<HTMLImageElement>('[data-photo-thumb]').forEach(thumb => {
-  const frame = thumb.closest('.photo-frame');
-  const done = () => frame?.classList.add('is-loaded');
-  if (thumb.complete && thumb.naturalWidth) done();
-  else { thumb.addEventListener('load',done,{once:true}); thumb.addEventListener('error',done,{once:true}); }
- });
  const largeOf = (index:number) => photos[(index + photos.length) % photos.length]?.dataset.large ?? '';
  function preload(index:number) {
   const src = largeOf(index);
@@ -117,17 +110,15 @@ const srcset = (photo: typeof photos[number], format: 'avif' | 'webp') =>
 <style>
  .gallery-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; align-items: start; }
  .photo-card { margin-bottom: 32px; }
- .photo-frame { display: block; padding: 10px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); cursor: zoom-in; box-shadow: inset 0 1px 0 var(--color-glass-rim), var(--shadow-whisper); transition: border-color var(--dur-base) var(--ease-smooth),box-shadow var(--dur-slow) var(--ease-out-expo); }
+ .photo-frame { display: block; cursor: zoom-in; }
  .photo-frame picture { position: relative; display: block; border-radius: var(--radius-inner); background: var(--color-surface-soft); overflow: hidden; }
  .photo-frame picture::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-hairline); pointer-events: none; }
- .photo-frame:hover { border-color: var(--color-line-strong); box-shadow: inset 0 1px 0 var(--color-glass-rim), var(--shadow-soft); }
- .photo-frame img { width: 100%; height: auto; display: block; border-radius: var(--radius-inner); opacity: 0; scale: 1.015; transition: opacity var(--dur-slower) var(--ease-smooth),scale var(--dur-slower) var(--ease-out-expo); }
- .photo-frame.is-loaded img { opacity: 1; scale: 1; }
- @media (hover: hover) { .photo-frame:hover img { scale: 1.015; } }
- figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 4px 0; color: var(--color-ink-soft); font-size: 13.5px; }
+ .photo-frame img { width: 100%; height: auto; display: block; border-radius: var(--radius-inner); transition: scale var(--dur-slower) var(--ease-out-expo); }
+ @media (hover: hover) and (prefers-reduced-motion: no-preference) { .photo-frame:hover img { scale: 1.015; } }
+ figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0 0; color: var(--color-ink-soft); font-size: 13.5px; }
  .photo-index { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
  :global(html.photo-is-open) { overflow: hidden; }
- .photo-dialog { position: fixed; inset: 0; margin: auto; width: min(1100px,calc(100% - 32px)); max-height: 94dvh; padding: 14px 22px; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-surface); color: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-glass-rim), 0 32px 96px -20px var(--color-dialog-shadow); }
+ .photo-dialog { position: fixed; inset: 0; margin: auto; width: min(1100px,calc(100% - 32px)); max-height: 94dvh; padding: 14px 22px; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-glass-rim), 0 32px 96px -20px var(--color-dialog-shadow); }
  .photo-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
  .photo-dialog::backdrop { background: var(--color-overlay); backdrop-filter: blur(8px); }
  .photo-toolbar,.photo-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-shrink: 0; font-size: 13.5px; }
@@ -135,7 +126,7 @@ const srcset = (photo: typeof photos[number], format: 'avif' | 'webp') =>
  #photo-caption { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--color-ink); }
  .photo-controls { padding-top: 10px; border-top: 1px solid var(--color-line); }
  .photo-controls span { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
- .photo-dialog button { min-height: 40px; padding: 6px 14px; border-radius: 999px; color: var(--color-ink-soft); transition: background-color var(--dur-base), color var(--dur-base); }
+ .photo-dialog button { min-height: 44px; padding: 6px 14px; border-radius: var(--radius-control); color: var(--color-ink-soft); transition: background-color var(--dur-base), color var(--dur-base); }
  .photo-dialog button:hover { background: var(--color-surface-soft); color: var(--color-ink); }
  .photo-stage { min-height: 0; display: flex; justify-content: center; touch-action: pan-y; }
  .photo-stage img { border-radius: var(--radius-inner); box-shadow: 0 10px 32px -12px rgba(0,0,0,.32); transition: opacity 140ms var(--ease-smooth),translate 140ms var(--ease-smooth); }

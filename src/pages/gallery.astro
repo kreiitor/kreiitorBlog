@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoGallery from '../components/PhotoGallery.astro';
-// 隐藏页：不进导航，只从关于页的彩蛋进入。
+// 首页闲笔和关于页都可以进入相册。
 ---
-<BaseLayout title="有意义的图" description="一些值得留下的瞬间。">
+<BaseLayout title="相册" description="一些值得留下的瞬间。">
  <div data-pagefind-ignore>
   <section class="page-shell gallery-head">
-   <div><p class="eyebrow">生活的切片</p><h1>一些有意义的图。</h1></div>
-   <p>有些瞬间无需展开成文，<br/>也值得好好收藏。<span>点击照片，放大看看。</span></p>
+   <h1>相册</h1>
+   <p>点击照片放大，使用方向键切换。</p>
   </section>
   <section class="page-shell" aria-label="照片集"><PhotoGallery/></section>
  </div>
@@ -16,7 +16,6 @@ import PhotoGallery from '../components/PhotoGallery.astro';
  .gallery-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding-block: 56px 32px; }
  .gallery-head h1 { margin-top: 12px; font-size: clamp(32px,4vw,48px); }
  .gallery-head > p { color: var(--color-ink-soft); font-size: 14px; line-height: 1.9; }
- .gallery-head > p span { display: block; margin-top: 10px; font-size: 13px; }
  @media (max-width: 600px) {
   .gallery-head { display: block; padding-top: 36px; }
   .gallery-head > p { margin-top: 16px; }

@@ -9,7 +9,7 @@ const recent = getPublishedPosts(await getCollection('posts')).slice(0, 3);
 ---
 <BaseLayout title="页面未找到" noIndex>
  <div data-pagefind-ignore>
-  <PageIntro eyebrow="404 / An unwritten page" title="这一页，还没有写下。" mark="detour"><p>你访问的页面可能已移动，或者暂时未公开。<br/>换个关键词找找，或者从最近写下的内容重新出发。</p></PageIntro>
+  <PageIntro eyebrow="404" title="这一页，还没有写下。" mark="detour"><p>你访问的页面可能已移动，或者暂时未公开。<br/>换个关键词找找，或者从最近写下的内容重新出发。</p></PageIntro>
   <section class="page-shell not-found">
    <div class="not-found-inner">
     <form class="not-found-search" action={withBase('/search/')} method="get" role="search">

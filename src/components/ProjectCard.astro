@@ -3,34 +3,59 @@ import type { ProjectEntry } from '../utils/content';
 import { withBase } from '../utils/url';
 import TagLink from './TagLink.astro';
 import Icon from './Icon.astro';
-interface Props { project: ProjectEntry; showcase?: boolean; headingLevel?: 'h2' | 'h3'; }
-const { project, showcase = false, headingLevel: Heading = 'h3' } = Astro.props;
-const href = withBase(`/projects/${project.id}/`);
+
+interface Props {
+ project: ProjectEntry;
+ headingLevel?: 'h2' | 'h3';
+}
+const { project, headingLevel: Heading = 'h3' } = Astro.props;
+const { title, summary, tags, status } = project.data;
 ---
-<article class:list={['zen-card','project-card',{'project-showcase':showcase}]}>
- <div class="card-content">
-  <div class="card-meta"><span class:list={['project-status', {'is-complete':project.data.status === '已完成', 'is-planned':project.data.status === '规划中'}]}><span aria-hidden="true"></span>{project.data.status}</span></div>
-  <Heading><a href={href}>{project.data.title}</a></Heading>
-  <p class="card-description zen-truncate">{project.data.summary}</p>
-  <div class="card-bottom"><div class="flex flex-wrap gap-1.5">{project.data.tags.slice(0,2).map(tag => <TagLink tag={tag}/>)}</div><a href={href} class="card-arrow" tabindex="-1" aria-hidden="true"><Icon name="arrow"/></a></div>
+<article class="project-card">
+ <div>
+  <Heading>
+   <a href={withBase(`/projects/${project.id}/`)}>{title}</a>
+  </Heading>
+  <div class="project-tags">
+   {tags.slice(0, 3).map(tag => <TagLink tag={tag}/>)}
+  </div>
  </div>
+ <p class="project-summary">{summary}</p>
+ <span class="project-status" data-status={status}>{status}</span>
+ <Icon name="arrow" size={19}/>
 </article>
+
 <style>
- .project-card { display: flex; flex-direction: column; }
- .project-card .card-content { min-width: 0; gap: 12px; }
- .project-card :is(h2,h3) { font-size: 21px; line-height: 1.42; }
- .project-status { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 10px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface-soft); color: var(--color-counterpoint-ink); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
- .project-status span { position: relative; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
- .project-status:not(.is-complete):not(.is-planned) span::after { content: ''; position: absolute; inset: -3px; border: 1px solid currentColor; border-radius: 50%; animation: status-pulse 2.2s var(--ease-smooth) infinite; }
- .project-status.is-complete { color: var(--color-sage); }
- .project-status.is-planned { color: var(--color-ink-muted); }
- .project-showcase .card-content { padding: 26px 28px 28px; }
- .project-showcase :is(h2,h3) { font-size: 24px; }
- .project-showcase .card-description { line-height: 1.85; }
- @keyframes status-pulse { from { opacity: .8; transform: scale(.6); } to { opacity: 0; transform: scale(2); } }
- @media (max-width: 600px) {
-  .project-card .card-content,.project-showcase .card-content { padding: 22px; }
-  .project-card :is(h2,h3),.project-showcase :is(h2,h3) { font-size: 21px; }
-  .project-card .card-description { -webkit-line-clamp: 4; }
+ .project-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(274px, 1fr) minmax(0, 1.6fr) auto 22px;
+  gap: clamp(20px, 2.6vw, 42px);
+  align-items: center;
+  padding-block: 26px;
+  border-bottom: 1px solid var(--color-line);
+ }
+ .project-card :is(h2,h3) { font-size: clamp(20px, 1.58vw, 23px); line-height: 1.45; }
+ .project-card a::after { content: ''; position: absolute; inset: 0; }
+ .project-card a:is(:hover,:focus-visible) { color: var(--color-accent); }
+ .project-tags {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  margin: 5px 0 0 -6px;
+ }
+ .project-summary { color: var(--color-ink-soft); font-size: 14.5px; line-height: 1.85; text-wrap: pretty; }
+ .project-status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-warm); }
+ .project-status[data-status="已完成"] { color: var(--color-sage); }
+ .project-status[data-status="规划中"] { color: var(--color-ink-muted); }
+ .project-status::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+ .project-card > :global(svg) { color: var(--color-accent); }
+ @media (max-width: 900px) {
+  .project-card { grid-template-columns: minmax(0,1fr) auto; gap: 8px 20px; align-items: start; padding-block: 20px; }
+  .project-summary { grid-column: 1 / -1; }
+  .project-status { grid-area: 1 / 2; margin-top: 4px; }
+  .project-card > :global(svg) { display: none; }
  }
 </style>

@@ -17,10 +17,10 @@ const { tag, posts, projects } = Astro.props;
 ---
 <BaseLayout title={`话题：${tag}`} description={`关于 ${tag} 的研究札记、学习记录与项目。`} canonicalPath={withBase(`/tags/${encodeURIComponent(tag)}/`)}>
  <div data-pagefind-ignore>
-  <PageIntro eyebrow="Follow a thread / Topic" title={tag} mark="network" back={{ href: withBase('/tags/'), label: '全部话题' }}><p>这个话题下，留下了 {posts.length} 篇札记{projects.length > 0 && `、${projects.length} 个项目`}。</p></PageIntro>
+  <PageIntro title={tag} mark="network" back={{ href: withBase('/tags/'), label: '全部话题' }}><p>共 {posts.length} 篇文章{projects.length > 0 && `、${projects.length} 个项目`}。</p></PageIntro>
   <section class="page-shell tag-body">
    {posts.length > 0 && <PostList posts={posts}/>}
-   {projects.length > 0 && <div class="tag-projects"><h2 class="eyebrow">相关项目</h2><div class="tag-project-grid">{projects.map(project => <ProjectCard project={project}/>)}</div></div>}
+   {projects.length > 0 && <div class="tag-projects"><h2 class="eyebrow">相关项目</h2>{projects.map(project => <ProjectCard project={project}/>)}</div>}
   </section>
  </div>
 </BaseLayout>
@@ -28,6 +28,4 @@ const { tag, posts, projects } = Astro.props;
  .tag-body { margin-top: 40px; }
  .tag-projects { margin-top: 48px; }
  .tag-projects .eyebrow { padding-bottom: 14px; border-bottom: 1px solid var(--color-line); }
- .tag-project-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 24px; }
- @media (max-width: 900px) { .tag-project-grid { grid-template-columns: 1fr; } }
 </style>

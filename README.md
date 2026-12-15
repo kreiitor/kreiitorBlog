@@ -4,7 +4,7 @@
 
 站名「千羽」取自川端康成的《千羽鹤》，Logo 是一只展翅的折纸鹤：身体和双翼用墨色，远侧翅膀半透明，鹤首用朱砂。Logo 的源文件是 `public/logo.svg`，修改后运行 `npm run brand:prepare`，会同步生成 favicon、头像和分享图。
 
-站点采用「暖瓷画报 · 精密 Bento（Porcelain Editorial Bento）」视觉体系：浅色为暖瓷纸白（`#f4f3ef`）配纯白圆角卡片（`#ffffff`）、海雾蓝灰（`#2f5268`）主强调色与纸鹤首点缀朱砂（`#b43b24`）；暗色为温润夜瓷炭（`#121211` / `#1a1a18`）配浅海雾蓝（`#8cb4cb`）与暖朱砂（`#e06c53`）。所有明暗对比度均满足 WCAG AA（≥4.5:1），响应式严格沿用 600 / 900 / 1100 三条边界。首页分为五部分：首排左栏个人导言与右栏「近况 · 武汉」状态卡；第二排左栏支持标签筛选的精密札记表格与右栏 2×2 真实照片网格及最新闲笔；第三排三列长卷专著书架；第四排研究项目概览；第五排近 12 个月写作节律柱状图与来信卡片。文章阅读页配备阅读进度条、圆角顶栏代码块、页眉纸鹤与文末落款、以及 901px 起常驻的侧栏目录。明暗两套主题令牌集中在 `src/styles/global.css` 顶部。
+站点采用「江城手记」版式，首页用武汉江景作横幅，栏目页从同一幅画中取景。浅色主题使用纸白（`#f4f3ef`）、墨蓝（`#24576a`）与朱砂（`#bd432c`），深色主题使用炭黑（`#121211`）、浅蓝（`#9ec8d8`）与暖朱砂（`#f48b70`）。主题变量集中在 `src/styles/global.css`。两幅横景 `public/wuhan.webp`、`public/wuhan-night.webp` 为 2304 × 768 的同构图，替换时要同步检查 `src/components/PageMark.astro` 内的圆形取景位置。文章页在 901px 起常驻侧栏目录，窄屏改用可展开的目录。
 
 这份 README 是当前唯一需要维护的项目文档；提交前请先阅读根目录的 [AGENTS.md](AGENTS.md)。历史设计稿、审查报告和迭代记录已移除；需要追溯时查看 Git 历史。
 
@@ -134,7 +134,7 @@ cover: /covers/research/research.webp
 ---
 ```
 
-必填字段是 `title`、`summary`、`pubDate`、`tags`、`status`、`featured`。`status` 取“规划中”“进行中”或“已完成”。`repoUrl`、`demoUrl`、`cover` 可选；没有公开地址时直接省略，不要写占位链接。`featured` 是保留的精选标记；当前首页第四排按时间展示近期研究项目，不依据此字段筛选。
+必填字段是 `title`、`summary`、`pubDate`、`tags`、`status`、`featured`。`status` 取“规划中”“进行中”或“已完成”。`repoUrl`、`demoUrl`、`cover` 可选；没有公开地址时直接省略，不要写占位链接。`featured` 是保留的精选标记；首页按时间展示最近两个研究项目，不依据此字段筛选。
 
 项目没有草稿字段。未准备发布的 Markdown 文件可以放在内容目录中，但文件名必须以 `_` 开头；加载器会忽略这类文件。
 
@@ -167,7 +167,7 @@ cover: /covers/research/research.webp
 
 ## 首页与阅读功能
 
-首页顺序为：导言主卡与「近况 · 武汉」状态卡首排、支持按标签筛选的精密札记索引与 2×2 真实照片切片及最新闲笔、3 部长卷专著书架、近期研究项目概览、近 12 个月写作柱状图与来信卡片。各块按发布日期与画廊数据自动生成。
+首页依次展示个人介绍、近期札记与近况、长卷、研究项目、闲笔与相册、近 12 个月的文章统计和联系方式。桌面端近况与札记并排，窄屏下移至札记之后。首页默认显示最新 6 篇札记，按常用标签筛选后可带着所选标签进入完整列表。文章、系列和项目按内容集合生成，近况在 `src/data/site.ts` 中维护。
 
 每篇文章完整渲染在同一页面，保留正文、MathML、原地址和章节锚点。文章页提供 h2/h3 目录、浏览器查找、复制、打印和阅读进度；阅读记录需要读者主动开启，只保存在本机 `localStorage`。顶部搜索或 `Ctrl/Cmd K` 打开快捷搜索，查询与完整搜索页共享；`Escape` 关闭并恢复焦点。
 
@@ -175,7 +175,7 @@ cover: /covers/research/research.webp
 
 ## 画廊（隐藏页）
 
-画廊 `/gallery/` 不进顶部主导航，可从首页「闲笔」2×2 照片网格或关于页连点三次右侧标志进入；`#photo-N` 直接打开对应照片。原图放在 `public/gallery/`。文件名可以使用中文，但应避免空格和特殊符号；**优化脚本只处理 `.jpg` / `.jpeg`**，新增照片请使用 JPEG。
+画廊 `/gallery/` 不进顶部主导航，可从首页「闲笔」照片栏或关于页连点三次右侧标志进入；`#photo-N` 直接打开对应照片。原图放在 `public/gallery/`。文件名可以使用中文，但应避免空格和特殊符号；**优化脚本只处理 `.jpg` / `.jpeg`**，新增照片请使用 JPEG。
 
 新增一张照片：
 
@@ -198,8 +198,8 @@ cover: /covers/research/research.webp
 - 文章、项目和专题都可以用 `cover` 指定封面。原有内置 SVG 路径会按主题映射到新封面；其他显式配置的封面保持不变。
 - 早期内置的 `/covers/*.svg` 路径已不存在对应文件，只作为主题别名由 `src/utils/covers.ts` 映射到上面 5 张封面；新文章直接写 `/covers/research/…webp`。
 - 未指定时，文章按 `src/utils/content.ts` 的规则推断：文件名含 `infra`、阅读 / 论文类、算法 / 路线类、知识笔记分别使用对应默认图；其余文章使用通用论文封面。
-- 学习专题的 `cover` 同时用于专题卡片、目录和分享预览；章节分享图优先使用自己的 `cover`，没有时继承专题封面。
-- 站点页面目前不显示任何封面：文章、学习专题和项目的卡片与详情页都只用文字排版，`cover` 只用于分享预览图。
+- 学习专题的 `cover` 用于分享预览；章节分享图优先使用自己的 `cover`，没有时继承专题封面。
+- 文章、学习专题和项目的列表与详情页均不显示 `cover`。首页江景与栏目页圆形取景独立于内容封面。
 
 可选封面清单（仅用于社交分享预览图）：
 
@@ -218,7 +218,7 @@ npm run brand:prepare
 npm run verify
 ```
 
-`brand:prepare` 会从 `public/logo.svg` 同步生成 `favicon.svg`、`avatar.svg`、`favicon.ico`、站点分享图以及 `public/covers/research/` 中每张 WebP 对应的 1200×630 分享 PNG。
+`brand:prepare` 会从 `public/logo.svg` 同步生成 `favicon.svg`、`avatar.svg` 和 `favicon.ico`，并运行 `social:prepare`。更换首页日景或修改 `public/social-card.svg` 后需运行 `npm run social:prepare`，这会将江景嵌入默认分享 PNG，同时生成 `public/covers/research/` 中每张 WebP 对应的 1200×630 分享 PNG。
 
 ## 字体
 

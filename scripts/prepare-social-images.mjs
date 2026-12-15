@@ -9,7 +9,12 @@ async function writeAsset(target, data) {
 const sources = ['public/social-card.svg', ...(await readdir('public/covers')).filter(file => file.endsWith('.svg')).map(file => `public/covers/${file}`)];
 for (const source of sources) {
  // librsvg does not resolve SVG custom properties, so bake the light palette.
- const svg = await readFile(source, 'utf8');
+ let svg = await readFile(source, 'utf8');
+ if (source === 'public/social-card.svg') {
+  // The SVG renderer reads a buffer with no base URL for the relative landscape.
+  const river = await sharp('public/wuhan.webp').resize(1320, 440).png().toBuffer();
+  svg = svg.replace('xlink:href="wuhan.webp"', `xlink:href="data:image/png;base64,${river.toString('base64')}"`);
+ }
  const declarations = svg.match(/<style>:root\{([^}]+)\}/)?.[1];
  const colors = new Map((declarations ?? '').split(';').filter(Boolean).map(entry => entry.split(':')));
  const staticSvg = svg.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/var\((--cover-[\w-]+)\)/g, (_, name) => {

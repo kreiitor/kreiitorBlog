@@ -1,7 +1,10 @@
 ---
-interface Props { name: 'arrow' | 'external' | 'back' | 'search' | 'menu' | 'close' | 'book' | 'layers' | 'branch' | 'up' | 'chevron' | 'github' | 'mail' | 'rss'; size?: number; }
+interface Props { name: 'arrow' | 'external' | 'back' | 'search' | 'menu' | 'close' | 'book' | 'layers' | 'branch' | 'up' | 'chevron' | 'github' | 'mail' | 'rss' | 'pin' | 'research' | 'coffee'; size?: number; }
 const { name, size = 20 } = Astro.props;
 const paths = {
+ pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ research: 'M9 3h6M10 3v6L4 19a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2L14 9V3M7 14c4-2 6 2 10 0',
+ coffee: 'M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2M10 2v3M14 3v2',
  arrow: 'M4 12h16m-6-6 6 6-6 6', external: 'M7 17 17 7M7 7h10v10', back: 'M20 12H4m6-6-6 6 6 6',
  search: 'm15.5 15.5 5 5', menu: 'M4 7h16M4 12h16M4 17h16', close: 'm6 6 12 12M6 18 18 6',
  book: 'M12 6v14M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z',

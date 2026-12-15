@@ -17,7 +17,9 @@ const labels = Object.fromEntries(Object.entries(sections).map(([key, item]) => 
 ---
 <BaseLayout title="时间归档" description="沿着时间线浏览所有研究札记和学习记录。">
  <div data-pagefind-ignore>
-  <PageIntro eyebrow="写作归档" mark="timeline"><Fragment slot="title">时间，留下了这些。</Fragment><p>思考不是突然发生的，这里留着 {total} 篇逐渐积累的痕迹。也可以<a class="intro-inline-link" href={withBase('/blog/')}>按栏目浏览</a>。</p></PageIntro>
+  <PageIntro title="时间归档" mark="timeline">
+   <p>共 {total} 篇文章，按发表时间倒序排列。也可以<a class="intro-inline-link" href={withBase('/blog/')}>按标签查找札记</a>。</p>
+  </PageIntro>
   <section class="page-shell archive-layout">
    <nav class="archive-nav" aria-label="按月份跳转" data-archive-nav>
     {groups.map(group => <div class="archive-nav-year"><p>{group.year}</p><ol>{group.months.map(month => <li><a href={`#${month.id}`} data-month-link><span>{month.month} 月</span><span class="archive-nav-bar" aria-hidden="true" style={`--share:${month.items.length / busiest}`}></span><span class="archive-nav-count">{month.items.length}</span></a></li>)}</ol></div>)}

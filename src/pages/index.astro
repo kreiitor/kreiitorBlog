@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import PageMark from '../components/PageMark.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import { siteConfig } from '../data/site';
 import { photos } from '../data/photos';
 import { countProseWords, getProjects, getPublishedPosts, getReadingTime, getTagSummaries } from '../utils/content';
@@ -18,7 +20,7 @@ const projects = getProjects(await getCollection('projects'));
 const allArticles = publishedPosts.filter(post => post.data.category === 'knowledge');
 const jottings = publishedPosts.filter(post => post.data.category === 'writing');
 const latestJotting = jottings[0];
-const tags = getTagSummaries(posts, projects).slice(0, 6);
+const tags = getTagSummaries(posts, projects).slice(0, 4);
 
 const knowledgeTagCounts = new Map<string, number>();
 for (const post of allArticles) {
@@ -66,121 +68,126 @@ const shortDate = (date: Date) => `${pad(date.getUTCMonth() + 1)}-${pad(date.get
 const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
 ---
 <BaseLayout>
- <script is:inline>
-  try {
-   if (sessionStorage.getItem('welcomed')) document.documentElement.dataset.welcomed = '';
-   else sessionStorage.setItem('welcomed', '1');
-  } catch {}
- </script>
-
  <div class="home-page" data-pagefind-ignore>
-  <!-- Row 1: Editorial Paper Hero + Floating Status Card -->
-  <section class="page-shell bento-hero reveal" style="--d:0" aria-label="站点导言与近况">
-   <div class="hero-main">
-    <div class="hero-top">
-     <div class="hero-kicker-row">
-      <span class="eyebrow">KREIITOR · AI4SE &amp; PERSONAL ARCHIVE</span>
-      <span class="hero-issue">{siteConfig.location.split('，')[0]} · {issueCode}</span>
-     </div>
-     <h1 class="hero-title">
-      把读过的、试过的与生活里的光，<br class="hero-break" />安静地收在同一处<span class="hero-seal" aria-hidden="true">。</span>
-     </h1>
-     <p class="hero-bio">
-      我是 <strong>{siteConfig.author}</strong>，{siteConfig.role}。白天在论文、程序分析与实验复现里整理秩序，晚上也留给做饭、两只小猫和旅途里的照片。
+  <section class="bento-hero" aria-labelledby="home-title">
+   <div class="river"><PageMark variant="panorama"/></div>
+   <div class="page-shell">
+    <div class="hero-main">
+     <p class="hero-issue">
+      <Icon name="pin" size={16}/>{siteConfig.location}
+      <span aria-hidden="true"></span>数据科学硕士
      </p>
-    </div>
-
-    <div class="hero-foot">
+     <h1 id="home-title" class="hero-title">你好，我是 {siteConfig.author}<span class="seal" aria-hidden="true"></span></h1>
+     <p class="hero-bio">我研究大语言模型如何在代码库里定位问题。<br/>这里写程序分析与实验复现，也写做饭和旅行。</p>
      <div class="hero-actions">
-      <a href={withBase('/notes/')} class="zen-btn zen-btn-primary">翻阅长卷 <Icon name="arrow" size={15}/></a>
-      <a href={withBase('/blog/')} class="zen-btn zen-btn-secondary">全部札记</a>
-      <ul class="socials" aria-label="联系与订阅">
-       <li><a href={siteConfig.socialLinks[0].href} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" size={17}/></a></li>
-       <li><a href={`mailto:${siteConfig.email}`} aria-label="Email"><Icon name="mail" size={17}/></a></li>
-       <li><a href={withBase('/rss.xml')} aria-label="RSS 订阅"><Icon name="rss" size={17}/></a></li>
-      </ul>
+      <a href={withBase(sections.knowledge.href)} class="zen-btn zen-btn-primary">阅读札记 <Icon name="arrow" size={17}/></a>
+      <a href={withBase(sections.course.href)} class="zen-btn zen-btn-secondary"><Icon name="book" size={17}/>翻阅长卷</a>
+      <div class="socials">
+       <a href={siteConfig.socialLinks[0].href} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" size={19}/></a>
+       <a href={`mailto:${siteConfig.email}`} aria-label="写信给我"><Icon name="mail" size={19}/></a>
+       <a href={withBase('/rss.xml')} aria-label="RSS 订阅"><Icon name="rss" size={18}/></a>
+      </div>
      </div>
-     <p class="hero-stats">
-      <span>{String(series.length).padStart(2, '0')} 卷</span>
-      <i aria-hidden="true">·</i>
-      <span>{publishedPosts.length} 篇</span>
-      <i aria-hidden="true">·</i>
-      <span>约 {wordsTenK} 万字</span>
-     </p>
     </div>
    </div>
-
-   <aside class="porcelain-card now-card">
-    <div class="now-head">
-     <h2>近况 · 武汉</h2>
-     <span class="now-status"><i aria-hidden="true"></i>记录中</span>
-    </div>
-    <div class="now-list">
-     {siteConfig.nowItems.map(item => (
-      item.href ? (
-       <a href={withBase(item.href)} class:list={['now-item', { 'is-life': item.tone === 'life' }]}>
-        <span class="now-label">{item.label}</span>
-        <span class="now-text">{item.text}</span>
-       </a>
-      ) : (
-       <div class:list={['now-item', { 'is-life': item.tone === 'life' }]}>
-        <span class="now-label">{item.label}</span>
-        <span class="now-text">{item.text}</span>
-       </div>
-      )
-     ))}
-    </div>
-    <div class="now-foot">
-     <span>「{siteConfig.tagline}」</span>
-     <a href={withBase('/about/')} class="now-link">关于我 →</a>
-    </div>
-   </aside>
   </section>
 
-  <!-- Row 2: Research Tabular Notes + Life Gallery & Jotting -->
-  <section class="page-shell bento-mid reveal" style="--d:1" id="recent">
-   <div class="porcelain-card notes-panel">
-    <header class="panel-head">
-     <div>
-      <p class="eyebrow">01 / FIELD NOTES</p>
-      <h2>{sections.knowledge.label}</h2>
-     </div>
-     <div class="home-tag-filters" role="group" aria-label="按标签筛选近期札记" data-home-filters>
-      <button type="button" data-home-tag="all" aria-pressed="true">全部</button>
-      {topKnowledgeTags.map(tag => (
-       <button type="button" data-home-tag={tag} aria-pressed="false">{tag}</button>
+  <div id="recent" class="page-shell journal">
+   <div class="spread">
+    <section class="notes-panel" aria-labelledby="home-notes">
+     <header class="panel-head">
+      <h2 id="home-notes">{sections.knowledge.label}</h2>
+      <div class="filter-tabs home-tag-filters" role="group" aria-label="按标签筛选近期札记" data-home-filters>
+       <button type="button" data-home-tag="all" aria-pressed="true">全部</button>
+       {topKnowledgeTags.map(tag => (
+        <button type="button" data-home-tag={tag} aria-pressed="false">{tag}</button>
+       ))}
+      </div>
+     </header>
+     <p class="sr-only" role="status" data-home-status></p>
+     <ol class="feed" data-home-feed>
+      {homeNotePool.map((post, idx) => (
+       <li class="feed-item" data-home-note data-tags={post.data.tags.join('|')} hidden={idx >= 6}>
+        <a href={withBase(`/blog/${post.id}/`)}>
+         <time class="feed-time" datetime={post.data.pubDate.toISOString()} title={formatDate(post.data.pubDate)}>{shortDate(post.data.pubDate)}</time>
+         <span class="feed-title">{post.data.title.split(/(?<=：)/u).map(part => <span>{part}</span>)}</span>
+         <span class="feed-tag">{post.data.tags[0]}</span>
+         <span class="feed-read">{getReadingTime(post)} min</span>
+        </a>
+       </li>
       ))}
+     </ol>
+     <div class="panel-foot">
+      <a class="more" data-home-more href={withBase(sections.knowledge.href)}><span>全部 {allArticles.length} 篇札记</span> <Icon name="arrow" size={16}/></a>
      </div>
-    </header>
+    </section>
 
-    <ol class="feed" data-home-feed>
-     {homeNotePool.map((post, idx) => (
-      <li class="feed-item" data-home-note data-tags={post.data.tags.join('|')} hidden={idx >= 6}>
-       <a href={withBase(`/blog/${post.id}/`)}>
-        <time class="feed-time" datetime={post.data.pubDate.toISOString()} title={formatDate(post.data.pubDate)}>{shortDate(post.data.pubDate)}</time>
-        <span class="feed-title">{post.data.title}</span>
-        <span class="feed-tag">{post.data.tags[0]}</span>
-        <span class="feed-read">{getReadingTime(post)} min</span>
-       </a>
-      </li>
-     ))}
-    </ol>
-
-    <div class="panel-foot">
-     <span class="panel-meta">零散的知识与工程记录 · 共 {allArticles.length} 篇</span>
-     <a class="more" href={withBase(sections.knowledge.href)}>全部札记 <Icon name="arrow" size={15}/></a>
-    </div>
+    <aside class="now-card" aria-labelledby="home-now">
+     <header class="panel-head now-head">
+      <h2 id="home-now">近况</h2>
+      <span class="now-status"><i aria-hidden="true"></i>{issueCode}</span>
+     </header>
+     <div class="now-list">
+      {siteConfig.nowItems.map(item => {
+       const Item = item.href ? 'a' : 'div';
+       return (
+        <Item href={item.href ? withBase(item.href) : undefined} class="now-item">
+         <span class="now-icon"><Icon name={item.icon} size={20}/></span>
+         <span>
+          <span class="now-label">{item.label}</span>
+          <span class="now-text">{item.text}</span>
+         </span>
+         {item.href && <Icon name="external" size={15}/>}
+        </Item>
+       );
+      })}
+     </div>
+     <div class="now-foot">
+      <p class="hero-stats">
+       <span><b>{series.length}</b> 卷</span>
+       <span><b>{publishedPosts.length}</b> 篇</span>
+       <span>约 <b>{wordsTenK}</b> 万字</span>
+      </p>
+      <a href={withBase('/about/')} class="more">关于我 <Icon name="arrow" size={16}/></a>
+     </div>
+    </aside>
    </div>
 
-   <div class="porcelain-card life-panel">
+   <section class="monographs-section" aria-labelledby="home-series">
     <header class="panel-head">
-     <div>
-      <p class="eyebrow life-eyebrow">02 / LIFE &amp; FRAMES</p>
-      <h2>{sections.writing.label}</h2>
-     </div>
-     <a href={withBase('/gallery/')} class="panel-link">全部 {photos.length} 张 →</a>
+     <h2 id="home-series">{sections.course.label}</h2>
+     <a class="more" href={withBase(sections.course.href)}>全部 {series.length} 卷 <Icon name="arrow" size={16}/></a>
     </header>
+    <div class="monographs-grid">
+     {series.map(({entry, chapters}, idx) => (
+      <a href={withBase(`/notes/${entry.id}/`)} class="monograph-card" data-series={entry.id}>
+       <div class="monograph-top">
+        <span class="monograph-vol">卷 {pad(idx + 1)}</span>
+        <span class="monograph-count">{chapters.length} 篇</span>
+       </div>
+       <h3>{entry.data.title}</h3>
+       {entry.data.englishTitle && <p class="monograph-en" lang="en">{entry.data.englishTitle}</p>}
+       <p class="monograph-desc">{entry.data.description}</p>
+      </a>
+     ))}
+    </div>
+   </section>
 
+   {projects.length > 0 && (
+    <section class="projects-section" aria-labelledby="home-projects">
+     <header class="panel-head">
+      <h2 id="home-projects">研究项目</h2>
+      <a class="more" href={withBase('/projects/')}>全部项目 <Icon name="arrow" size={16}/></a>
+     </header>
+     {projects.slice(0, 2).map(project => <ProjectCard project={project}/>)}
+    </section>
+   )}
+
+   <section class="life-panel" aria-labelledby="home-life">
+    <header class="panel-head">
+     <h2 id="home-life">{sections.writing.label}</h2>
+     <a href={withBase('/gallery/')} class="more">相册 · {photos.length} 张 <Icon name="arrow" size={16}/></a>
+    </header>
     <div class="life-gallery">
      {homePhotos.map((p, idx) => (
       <a href={withBase(`/gallery/#photo-${idx + 1}`)} class="life-photo-tile" aria-label={`查看照片：${p.title}`}>
@@ -193,137 +200,72 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
        </span>
        <span class="life-photo-cap">
         <span class="life-photo-title">{p.title}</span>
-        <span class="life-photo-no">0{idx + 1}</span>
+        <span class="life-photo-no">{pad(idx + 1)}</span>
        </span>
       </a>
      ))}
     </div>
-
-    {latestJotting ? (
-     <a href={withBase(`/blog/${latestJotting.id}/`)} class="life-essay-card">
-      <div class="life-essay-meta">
-       <span>{sections.writing.label}</span>
-       <time datetime={latestJotting.data.pubDate.toISOString()}>{formatDate(latestJotting.data.pubDate)}</time>
-      </div>
-      <h3>{latestJotting.data.title}</h3>
-      <p>{latestJotting.data.description}</p>
-     </a>
-    ) : (
-     <div class="life-essay-card is-empty"><p>还没有写下闲笔。</p></div>
-    )}
-
-    <div class="panel-foot">
-     <span class="panel-meta">生活片刻与随手拍</span>
-     <a class="more" href={withBase(sections.writing.href)}>全部闲笔 <Icon name="arrow" size={15}/></a>
-    </div>
-   </div>
-  </section>
-
-  <!-- Row 3: 03 / 长卷 · Three Monograph Volumes -->
-  <section class="page-shell monographs-section reveal" style="--d:2" aria-labelledby="home-series">
-   <header class="shelf-head">
-    <div>
-     <p class="eyebrow">03 / MONOGRAPHS</p>
-     <h2 id="home-series">{sections.course.label}</h2>
-    </div>
-    <a class="more" href={withBase(sections.course.href)}>全部 {series.length} 卷 <Icon name="arrow" size={15}/></a>
-   </header>
-
-   <div class="monographs-grid">
-    {series.map((item, idx) => (
-     <a href={withBase(`/notes/${item.entry.id}/`)} class="monograph-card">
-      <div class="monograph-top">
-       <span class="monograph-vol">VOL.{String(idx + 1).padStart(2, '0')}</span>
-       <span class="monograph-count">{item.chapters.length} 篇</span>
-      </div>
-      <h3>{item.entry.data.title}</h3>
-      {item.entry.data.englishTitle && <p class="monograph-en">{item.entry.data.englishTitle}</p>}
-      <p class="monograph-desc">{item.entry.data.description}</p>
-      <span class="monograph-foot">按章节阅读 <Icon name="arrow" size={14}/></span>
-     </a>
-    ))}
-   </div>
-  </section>
-
-  <!-- Row 4: 04 / 研究项目 -->
-  {projects.length > 0 && (
-   <section class="page-shell projects-section reveal" style="--d:3" aria-labelledby="home-projects">
-    <header class="shelf-head">
-     <div>
-      <p class="eyebrow">04 / PROJECTS</p>
-      <h2 id="home-projects">研究项目</h2>
-     </div>
-     <a class="more" href={withBase('/projects/')}>全部项目 <Icon name="arrow" size={15}/></a>
-    </header>
-    <div class="home-projects-grid">
-     {projects.slice(0, 2).map((project, idx) => (
-      <a href={withBase(`/projects/${project.id}/`)} class="porcelain-card home-project-card">
-       <div class="monograph-top">
-        <span class="monograph-vol">PRJ.{String(idx + 1).padStart(2, '0')}</span>
-        <span class:list={['home-project-status', { 'is-done': project.data.status === '已完成' }]}>{project.data.status}</span>
+    <div class="life-essay">
+     {latestJotting ? (
+      <a href={withBase(`/blog/${latestJotting.id}/`)} class="life-essay-card">
+       <div class="life-essay-meta">
+        <span>最近一篇</span>
+        <time datetime={latestJotting.data.pubDate.toISOString()}>{formatDate(latestJotting.data.pubDate)}</time>
        </div>
-       <h3>{project.data.title}</h3>
-       <p class="monograph-desc">{project.data.summary}</p>
-       <div class="home-project-tags">
-        {project.data.tags.slice(0, 3).map(tag => <span>{tag}</span>)}
-       </div>
+       <h3>{latestJotting.data.title}</h3>
+       <p>{latestJotting.data.description}</p>
       </a>
-     ))}
+     ) : (
+      <div class="life-essay-card is-empty"><p>还没有写下闲笔。</p></div>
+     )}
+     <a class="more" href={withBase(sections.writing.href)}>全部闲笔 <Icon name="arrow" size={16}/></a>
     </div>
    </section>
-  )}
 
-  <!-- Row 5: Minimalist 12-Month Rhythm + Correspondence -->
-  <section class="page-shell bento-foot reveal" style="--d:4">
-   <div class="porcelain-card timeline-panel" data-timeline>
-    <header class="panel-head">
-     <div>
-      <p class="eyebrow">05 / WRITING RHYTHM</p>
-      <h2>近一年记录</h2>
+   <div class="spread archive">
+    <section class="timeline-panel" aria-labelledby="home-year">
+     <header class="panel-head">
+      <h2 id="home-year">近一年记录</h2>
+      <span class="panel-meta">{yearCount} 篇</span>
+     </header>
+     <ol class="months">
+      {months.map((month, index) => (
+       <li style={`--share:${month.count / peak}`} class:list={{ 'is-empty': !month.count, 'is-now': index === months.length - 1 }}>
+        <a href={`${withBase('/archive/')}${month.anchor}`} aria-label={`${month.year} 年 ${month.label}：${month.count} 篇`}>
+         <span class="bar" aria-hidden="true"><span class="count">{month.count || ''}</span></span>
+         <span class="month" aria-hidden="true">{month.label}</span>
+         {month.count > 0 && <span class="tip" aria-hidden="true">{month.count} 篇{month.latest && ` · ${month.latest.data.title}`}</span>}
+        </a>
+       </li>
+      ))}
+     </ol>
+     <div class="panel-foot timeline-foot">
+      {latest && <p class="latest">最新文章　<a href={withBase(`/blog/${latest.id}/`)}>{latest.data.title}</a></p>}
+      <a class="more" href={withBase('/archive/')}>完整时间线 <Icon name="arrow" size={14}/></a>
      </div>
-     <span class="panel-meta">{yearCount} 篇 / 12 个月</span>
-    </header>
-    <ol class="months">
-     {months.map((month, index) => (
-      <li style={`--s:${month.count ? (.16 + Math.sqrt(month.count / peak) * .84).toFixed(3) : 0};--i:${index}`} class:list={{ 'is-empty': !month.count, 'is-now': index === months.length - 1 }}>
-       <a href={`${withBase('/archive/')}${month.anchor}`} aria-label={`${month.year} 年 ${month.label}：${month.count} 篇`}>
-        <span class="bar" aria-hidden="true"><span class="count">{month.count || ''}</span></span>
-        <span class="month" aria-hidden="true">{month.label}</span>
-        {month.count > 0 && <span class="tip" aria-hidden="true">{month.count} 篇{month.latest && ` · ${month.latest.data.title}`}</span>}
-       </a>
-      </li>
-     ))}
-    </ol>
-    <div class="panel-foot timeline-foot">
-     {latest && <p class="latest">近作 · <a href={withBase(`/blog/${latest.id}/`)}>{latest.data.title}</a></p>}
-     <a class="more" href={withBase('/archive/')}>完整时间线 <Icon name="arrow" size={14}/></a>
-    </div>
-   </div>
+    </section>
 
-   <div class="porcelain-card outro-panel">
-    <div>
-     <p class="eyebrow">06 / CORRESPONDENCE</p>
-     <h2 class="outro-greet">你好，欢迎来信。</h2>
-     <p class="outro-desc">如果某篇笔记或做法碰巧对你有用，随时写信聊聊。</p>
-    </div>
-
-    <div class="outro-actions">
+    <section class="outro-panel" aria-labelledby="home-contact">
+     <header class="panel-head">
+      <h2 class="outro-greet" id="home-contact">来信与订阅</h2>
+     </header>
+     <p class="outro-desc">想聊聊某篇文章，欢迎给我写信。</p>
      <a href={`mailto:${siteConfig.email}`} class="outro-action">
-      <span class="outro-action-label">写一封信</span>
+      <Icon name="mail" size={18}/>
+      <span class="outro-action-label">写信</span>
       <span class="outro-action-val">{siteConfig.email}</span>
      </a>
      <a href={withBase('/rss.xml')} class="outro-action">
-      <span class="outro-action-label">RSS 订阅</span>
-      <span class="outro-action-val">不错过新文章</span>
+      <Icon name="rss" size={18}/>
+      <span class="outro-action-label">订阅</span>
+      <span class="outro-action-val">RSS</span>
      </a>
-    </div>
-
-    <nav class="topic-row" aria-label="常见话题">
-     {tags.slice(0, 4).map(item => <a href={withBase(`/tags/${encodeURIComponent(item.tag)}/`)}>{item.tag}</a>)}
-     <a href={withBase('/projects/')} class="topic-projects">研究项目</a>
-    </nav>
+     <nav class="topic-row" aria-label="常见话题">
+      {tags.map(item => <a href={withBase(`/tags/${encodeURIComponent(item.tag)}/`)}>#{item.tag}</a>)}
+     </nav>
+    </section>
    </div>
-  </section>
+  </div>
  </div>
 </BaseLayout>
 
@@ -333,9 +275,13 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
  const noteItems = Array.from(document.querySelectorAll<HTMLLIElement>('[data-home-note]'));
  if (filterGroup && noteItems.length) {
   const buttons = Array.from(filterGroup.querySelectorAll<HTMLButtonElement>('[data-home-tag]'));
+  const more = document.querySelector<HTMLAnchorElement>('[data-home-more]');
+  const label = more?.querySelector('span');
+  const allLabel = label?.textContent;
+  const status = document.querySelector('[data-home-status]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const syncGlider = attachSegmentedGlider(filterGroup);
-  const applyFilter = (tag: string, animate = false) => {
+  const applyFilter = (tag: string) => {
    let shown = 0;
    const revealed: HTMLLIElement[] = [];
    for (const item of noteItems) {
@@ -352,7 +298,15 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
     btn.setAttribute('aria-pressed', String(btn.dataset.homeTag === tag));
    }
    syncGlider?.();
-   if (animate && !reducedMotion.matches) {
+   if (more && label && allLabel) {
+    const url = new URL(more.href);
+    if (tag === 'all') url.searchParams.delete('tag');
+    else url.searchParams.set('tag', tag);
+    more.href = url.href;
+    label.textContent = tag === 'all' ? allLabel : `全部「${tag}」札记`;
+   }
+   if (status) status.textContent = tag === 'all' ? `最近 ${shown} 篇札记` : `${tag} 相关札记 ${shown} 篇`;
+   if (!reducedMotion.matches) {
     revealed.forEach((item, index) => {
      item.animate(
       [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }],
@@ -364,237 +318,336 @@ const issueCode = `${now.getFullYear()}.${pad(now.getMonth() + 1)}`;
   filterGroup.addEventListener('click', event => {
    const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-home-tag]');
    if (!target) return;
-   applyFilter(target.dataset.homeTag ?? 'all', true);
+   applyFilter(target.dataset.homeTag ?? 'all');
   });
  }
 </script>
 
 <style>
- .home-page { padding-top: 28px; overflow-x: clip; }
- .porcelain-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  box-shadow: inset 0 1px 0 var(--color-glass-rim), var(--shadow-soft);
-  transition: border-color var(--dur-base) var(--ease-smooth), box-shadow var(--dur-slow) var(--ease-out-expo), translate var(--dur-slow) var(--ease-out-expo);
+ .home-page {
+  --column-gap: clamp(32px, 4.6vw, 72px);
+  --section-gap: clamp(48px, 5vw, 78px);
  }
+ .bento-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(316px, 27vw, 400px);
+  overflow: clip;
+  isolation: isolate;
+ }
+ .river {
+  position: absolute;
+  z-index: -1;
+  width: min(81vw, 1160px);
+  aspect-ratio: 3;
+  left: calc(50% - min(12vw, 175px));
+  pointer-events: none;
+ }
+ .hero-main { padding-block: 38px; }
+ .hero-issue {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--color-ink-soft);
+  font-size: 13px;
+  letter-spacing: .045em;
+ }
+ .hero-issue :global(svg) { color: var(--color-accent); }
+ .hero-issue span {
+  width: 20px;
+  height: 1px;
+  background: var(--color-boundary);
+  margin-inline: 5px;
+ }
+ .hero-title {
+  font-size: clamp(38px, 4.18vw, 60px);
+  line-height: 1.22;
+  margin: 16px 0 18px;
+  letter-spacing: -.035em;
+ }
+ .hero-title .seal {
+  width: .16em;
+  height: .16em;
+  margin-left: .08em;
+  vertical-align: .02em;
+ }
+ .hero-bio {
+  color: var(--color-ink-soft);
+  font-size: clamp(15px, 1.24vw, 17px);
+  line-height: 1.95;
+  text-wrap: pretty;
+ }
+ .hero-actions, .socials { display: flex; align-items: center; }
+ .hero-actions { margin-top: 28px; gap: 12px; flex-wrap: wrap; }
+ .hero-actions .zen-btn { white-space: nowrap; letter-spacing: 0; }
+ .socials { padding-left: 10px; }
+ .socials::before {
+  content: '';
+  width: 1px;
+  height: 20px;
+  background: var(--color-line-strong);
+  margin-right: 10px;
+ }
+ .socials a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  color: var(--color-ink-soft);
+ }
+ .socials a:hover { color: var(--color-accent); }
 
- /* ---------- Row 1: Editorial Hero + Status Card ---------- */
- .bento-hero { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 36px; align-items: stretch; padding-block: 14px 8px; }
- .hero-main { padding: 10px 8px 4px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
- .hero-kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
- .hero-issue { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
- .hero-title { margin-top: 18px; font-size: clamp(32px, 1.65rem + 1.55vw, 44px); line-height: 1.24; letter-spacing: -.02em; text-wrap: balance; }
- .hero-seal { color: var(--color-vermilion); }
- .hero-bio { margin-top: 16px; max-width: 52ch; color: var(--color-ink-soft); font-size: 15.5px; line-height: 1.85; }
- .hero-bio strong { color: var(--color-ink); font-weight: 600; }
- .hero-foot { padding-top: 20px; border-top: 1px solid var(--color-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
- .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
- .socials { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
- .socials a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--color-line-strong); border-radius: 50%; background: var(--color-surface); color: var(--color-ink-soft); transition: color var(--dur-base), border-color var(--dur-base), background-color var(--dur-base); }
- .socials a:is(:hover,:focus-visible) { color: var(--color-accent-strong); border-color: var(--color-accent); background: var(--color-accent-soft); }
- .hero-stats { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
- .hero-stats i { font-style: normal; color: var(--color-line-strong); }
+ .journal {
+  padding-top: clamp(26px, 2.7vw, 40px);
+  border-top: 1px solid var(--color-line-strong);
+ }
+ .journal > * + * { margin-top: var(--section-gap); }
+ .spread {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(278px, 1fr);
+  align-items: start;
+  gap: var(--column-gap);
+ }
+ .panel-head, .panel-foot, .now-foot, .life-essay, .life-photo-cap, .monograph-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+ }
+ .panel-head {
+  min-height: 52px;
+  border-bottom: 1px solid var(--color-line-strong);
+  padding-bottom: 9px;
+ }
+ .panel-head h2 { font-size: clamp(23px, 1.95vw, 28px); letter-spacing: .04em; }
+ .panel-meta, .now-status, .feed-time, .feed-read, .life-photo-no, .monograph-count {
+  font-family: var(--font-mono);
+  color: var(--color-ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+ }
+ .more {
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+ }
+ .more:is(:hover,:focus-visible), .latest a:hover, .topic-row a:hover { color: var(--color-accent-strong); }
+ .more :global(svg) { transition: translate var(--dur-base) var(--ease-smooth); }
+ .more:is(:hover,:focus-visible) :global(svg) { translate: 3px 0; }
+ .home-tag-filters { --filter-offset: -10px; }
+ @media (scripting: none) { .home-tag-filters { display: none; } }
+ .feed-item { border-bottom: 1px solid var(--color-line); }
+ .feed-item a {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 54px minmax(0,1fr) auto 62px;
+  gap: 14px;
+  padding-block: 15px;
+ }
+ .feed-title {
+  font-family: var(--font-title);
+  font-size: 17px;
+  line-height: 1.65;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+ }
+ .feed-tag { font-size: 12.5px; color: var(--color-ink-muted); }
+ .feed-read { text-align: right; }
+ .feed-item a:is(:hover,:focus-visible), .now-item:is(:hover,:focus-visible) .now-text,
+ .monograph-card:is(:hover,:focus-visible) h3,
+ .life-photo-tile:hover, .life-essay-card:hover h3, .outro-action:hover { color: var(--color-accent); }
+ .notes-panel .panel-foot { padding-top: 10px; }
+ .now-status { display: flex; align-items: center; gap: 8px; }
+ .now-status i {
+  width: 6px;
+  height: 6px;
+  background: var(--color-vermilion);
+  border-radius: 50%;
+ }
+ .now-item {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-line);
+ }
+ .now-item > :global(svg) { color: var(--color-ink-muted); }
+ .now-icon { align-self: start; color: var(--color-accent); }
+ .now-label { display: block; font-size: 13px; color: var(--color-ink-muted); }
+ .now-text { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; line-height: 1.6; }
+ .now-foot { flex-wrap: wrap; margin-top: 17px; }
+ .hero-stats { display: flex; gap: 14px; font-size: 13px; color: var(--color-ink-muted); }
+ .hero-stats b { font: 500 16px var(--font-display); color: var(--color-ink); }
 
- /* Status Card (近况 · 武汉) */
- .now-card { padding: 24px 26px 20px; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; }
- .now-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-line); }
- .now-head h2 { font-size: 18px; line-height: 1.3; }
- .now-status { display: inline-flex; align-items: center; gap: 6px; color: var(--color-accent-strong); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
- .now-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-vermilion); }
- .now-list { display: flex; flex-direction: column; }
- .now-item { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 11px 10px; margin-inline: -10px; border-radius: var(--radius-inner); transition: background-color var(--dur-base); }
- .now-item + .now-item { border-top: 1px solid var(--color-line); border-top-left-radius: 0; border-top-right-radius: 0; }
- .now-item.is-life::before { content: ''; position: absolute; left: 0; top: 13px; bottom: 13px; width: 2px; border-radius: 2px; background: var(--color-warm); }
- .now-item.is-life { padding-left: 14px; }
- a.now-item { padding-right: 26px; }
- a.now-item::after { content: '→'; position: absolute; right: 10px; top: 50%; translate: -3px -50%; color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; opacity: 0; transition: opacity var(--dur-base) var(--ease-smooth), translate var(--dur-base) var(--ease-out-expo), color var(--dur-base); }
- a.now-item:is(:hover,:focus-visible) { background: var(--color-surface-soft); }
- a.now-item:is(:hover,:focus-visible)::after { opacity: 1; translate: 0 -50%; color: var(--color-accent-strong); }
- .now-label { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; }
- .now-item.is-life .now-label { color: var(--color-warm); font-weight: 600; }
- .now-text { color: var(--color-ink); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
- .now-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-line); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--color-ink-muted); }
- .now-link { color: var(--color-accent-strong); font-weight: 600; white-space: nowrap; }
- .now-link:hover { color: var(--color-accent); }
-
- /* ---------- Shared Bento Panel Chrome ---------- */
- .panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--color-line); }
- .panel-head h2 { margin-top: 2px; font-size: 21px; line-height: 1.25; }
- .panel-meta { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
- .panel-link { color: var(--color-accent-strong); font-size: 13px; font-weight: 600; white-space: nowrap; }
- .panel-link:hover { color: var(--color-accent); }
- .panel-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--color-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
- .more { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; color: var(--color-accent-strong); font-size: 13px; font-weight: 600; }
- .more:is(:hover,:focus-visible) { color: var(--color-accent); }
- .more :global(svg) { transition: translate var(--dur-base) var(--ease-out-expo); }
- @media (hover: hover) { .more:hover :global(svg) { translate: 3px 0; } }
-
- /* ---------- Row 2: Notes Table + Life Gallery ---------- */
- .bento-mid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 18px; margin-top: 32px; align-items: stretch; }
- .notes-panel,.life-panel { padding: 26px 28px 22px; display: flex; flex-direction: column; }
- .home-tag-filters { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-paper); }
- .home-tag-filters :global(.segmented-glider) { position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-accent) 32%, var(--color-line)); box-shadow: var(--shadow-whisper); pointer-events: none; z-index: 0; opacity: 0; transition: transform 320ms var(--ease-out-expo), width 320ms var(--ease-out-expo), height 320ms var(--ease-out-expo), opacity var(--dur-fast); }
- .home-tag-filters button { position: relative; z-index: 1; min-height: 28px; padding: 2px 11px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--color-ink-muted); font-size: 12px; font-weight: 500; transition: color var(--dur-base), background-color var(--dur-base); }
- .home-tag-filters button:hover { color: var(--color-ink); }
- .home-tag-filters button[aria-pressed="true"] { color: var(--color-accent-strong); font-weight: 600; }
- .home-tag-filters:not([data-glider-ready]) button[aria-pressed="true"] { border-color: color-mix(in srgb, var(--color-accent) 32%, var(--color-line)); background: var(--color-surface); box-shadow: var(--shadow-whisper); }
-
- .feed { margin: 4px 0 12px; padding: 0; list-style: none; flex: 1; }
- .feed-item + .feed-item:not([hidden]) { border-top: 1px solid var(--color-line); }
- .feed-item a { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto 52px; align-items: center; gap: 12px; padding: 15px 10px; margin-inline: -10px; border-radius: var(--radius-inner); transition: background-color var(--dur-base) var(--ease-smooth); }
- .feed-item a:is(:hover,:focus-visible) { background: var(--color-surface-soft); }
- .feed-time { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
- .feed-title { min-width: 0; font-size: 14.5px; font-weight: 600; color: var(--color-ink); line-height: 1.5; overflow-wrap: anywhere; transition: color var(--dur-base), translate var(--dur-base) var(--ease-out-expo); }
- .feed-item a:is(:hover,:focus-visible) .feed-title { color: var(--color-accent-strong); translate: 2px 0; }
- .feed-tag { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
- .feed-read { color: var(--color-accent-strong); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-
- /* Life Gallery Panel */
- .life-eyebrow { color: var(--color-warm); }
- .life-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 16px; }
- .life-photo-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
- .life-photo-media { position: relative; display: block; aspect-ratio: 4/3; overflow: hidden; border-radius: var(--radius-inner); background: var(--color-surface-soft); }
- .life-photo-media::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-hairline); pointer-events: none; }
- .life-photo-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out-expo); }
- @media (hover: hover) { .life-photo-tile:hover .life-photo-media img { transform: scale(1.03); } }
- .life-photo-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-inline: 2px; font-size: 12px; line-height: 1.4; }
- .life-photo-title { color: var(--color-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--dur-base); }
- .life-photo-tile:is(:hover,:focus-visible) .life-photo-title { color: var(--color-accent-strong); }
- .life-photo-no { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-
- .life-essay-card { display: block; margin-top: 16px; margin-bottom: 10px; padding: 14px 10px 12px; margin-inline: -10px; border-top: 1px solid var(--color-line); border-radius: var(--radius-inner); background: transparent; transition: background-color var(--dur-base); }
- a.life-essay-card:is(:hover,:focus-visible) { background: var(--color-surface-soft); }
- .life-essay-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--color-warm); }
- .life-essay-meta time { color: var(--color-ink-muted); }
- .life-essay-card h3 { margin-top: 4px; font-size: 16px; line-height: 1.4; transition: color var(--dur-base); }
- a.life-essay-card:is(:hover,:focus-visible) h3 { color: var(--color-accent-strong); }
- .life-essay-card p { margin-top: 4px; color: var(--color-ink-soft); font-size: 13px; line-height: 1.68; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
- .life-essay-card.is-empty p { margin-top: 0; color: var(--color-ink-muted); }
-
- /* ---------- Row 3: Monographs Shelf (Open Editorial Rules) ---------- */
- .monographs-section { margin-top: 52px; }
- .shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
- .shelf-head h2 { margin-top: 2px; font-size: 23px; line-height: 1.25; }
- .monographs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1.5px solid var(--color-line-strong); border-bottom: 1px solid var(--color-line); }
- .monograph-card { position: relative; display: flex; flex-direction: column; padding: 26px 26px 24px; border-left: 1px solid var(--color-line); transition: background-color var(--dur-base) var(--ease-smooth); }
- .monograph-card:first-child { padding-left: 0; border-left: 0; }
+ .monographs-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding-top: 28px;
+ }
+ .monograph-card { padding-inline: 36px; }
+ .monograph-card:first-child { padding-left: 0; }
  .monograph-card:last-child { padding-right: 0; }
- .monograph-card::before { content: ''; position: absolute; left: 0; right: 0; top: -1.5px; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-slow) var(--ease-out-expo); }
+ .monograph-card + .monograph-card { border-left: 1px solid var(--color-line-strong); }
+ .monograph-vol { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-accent); }
+ .monograph-vol::before { content: ''; width: 4px; height: 15px; background: currentColor; }
+ .monograph-card[data-series="cpp"] .monograph-vol { color: var(--color-warm); }
+ .monograph-card[data-series="transformer"] .monograph-vol { color: var(--color-sage); }
+ .journal h3 { font-size: clamp(20px, 1.58vw, 23px); line-height: 1.45; }
+ .monograph-card h3 { margin-top: 20px; }
+ .monograph-en { color: var(--color-ink-muted); font: italic 15px/1.6 var(--font-editorial); margin-top: 3px; }
+ .monograph-desc, .life-essay-card p, .outro-desc {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--color-ink-soft);
+ }
+ .monograph-desc { margin-top: 16px; }
+ .life-gallery {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr .8fr 1fr;
+  gap: 14px;
+  margin-block: 26px;
+ }
+ .life-photo-media { display: block; height: clamp(154px, 17vw, 230px); overflow: hidden; border-radius: 4px; }
+ .life-photo-media img { width: 100%; height: 100%; object-fit: cover; transition: scale var(--dur-slow) var(--ease-smooth); }
  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .monograph-card:hover::before { transform: scaleX(1); }
+  .life-photo-tile:hover img { scale: 1.045; }
  }
- .monograph-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
- .monograph-vol { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
- .monograph-count { padding: 2px 10px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent-strong); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
- .monograph-card h3 { margin-top: 16px; font-size: 21px; line-height: 1.35; transition: color var(--dur-base); }
- .monograph-card:is(:hover,:focus-visible) h3 { color: var(--color-accent-strong); }
- .monograph-en { margin-top: 4px; color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; }
- .monograph-desc { margin-top: 12px; color: var(--color-ink-soft); font-size: 14px; line-height: 1.78; }
- .monograph-foot { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; color: var(--color-accent-strong); font-size: 13px; font-weight: 600; }
- .monograph-foot :global(svg) { transition: translate var(--dur-base) var(--ease-out-expo); }
- @media (hover: hover) { .monograph-card:hover .monograph-foot :global(svg) { translate: 3px 0; } }
+ .life-photo-cap { margin-top: 9px; font-size: 14px; }
+ .life-essay { padding-top: 22px; border-top: 1px solid var(--color-line); }
+ .life-essay-card { display: grid; gap: 7px; }
+ .life-essay-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--color-ink-muted); }
 
- /* ---------- Row 4: Projects ---------- */
- .projects-section { margin-top: 48px; }
- .home-projects-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
- .home-project-card { display: flex; flex-direction: column; padding: 24px 26px; }
- @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .home-project-card:hover { translate: 0 -2px; border-color: var(--color-line-strong); box-shadow: var(--shadow-lift); }
+ .months {
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  padding-block: 32px 12px;
+  border-bottom: 1px solid var(--color-line);
  }
- .home-project-card h3 { margin-top: 12px; font-size: 19px; line-height: 1.35; transition: color var(--dur-base); }
- .home-project-card:is(:hover,:focus-visible) h3 { color: var(--color-accent-strong); }
- .home-project-status { padding: 2px 10px; border-radius: 999px; background: var(--color-warm-soft); color: var(--color-warm); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
- .home-project-status.is-done { background: var(--color-sage-soft); color: var(--color-sage); }
- .home-project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 14px; }
- .home-project-tags span { padding: 2px 9px; border-radius: 999px; background: var(--color-surface-soft); color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; }
-
- /* ---------- Row 5: Rhythm + Correspondence ---------- */
- .bento-foot { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; margin-top: 28px; align-items: stretch; }
- .timeline-panel,.outro-panel { padding: 24px 26px 22px; display: flex; flex-direction: column; }
- .months { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; height: 150px; margin: 22px 0 12px; padding: 0; list-style: none; background-image: repeating-linear-gradient(to right, var(--color-line) 0 4px, transparent 4px 10px); background-size: 100% 1px; background-position: 0 calc(100% - 76px); background-repeat: no-repeat; }
- .months li { position: relative; min-width: 0; }
- .months a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding-bottom: 26px; color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; }
- .months a::before { content: ''; position: absolute; left: 0; right: 0; bottom: 26px; height: 1px; background: var(--color-line); }
- .bar { position: relative; display: block; width: min(100%, 22px); height: calc(var(--s) * 96px + 4px); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--color-accent) 34%, var(--color-line-strong)); transform-origin: bottom; transition: scale var(--dur-slow) var(--ease-spring), background-color var(--dur-base); }
- .is-empty .bar { height: 2px; border-radius: 1px; background: var(--color-line); opacity: 1; }
- .is-now .bar { background: var(--color-accent); }
- .is-now .month::after { content: ''; display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%; background: var(--color-vermilion); vertical-align: middle; }
- .count { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; color: var(--color-ink-soft); font-family: var(--font-mono); font-size: 12px; opacity: 0; transition: opacity var(--dur-base), translate var(--dur-base) var(--ease-out-expo); }
- .month { position: absolute; bottom: 0; }
- .is-now .month { color: var(--color-accent-strong); font-weight: 700; }
- .months a:is(:hover,:focus-visible) .bar { background: var(--color-accent); scale: 1.06 1.04; }
- .months a:is(:hover,:focus-visible) .count { opacity: 1; translate: -50% -2px; }
- .tip { position: absolute; z-index: 3; bottom: calc(100% + 10px); left: 50%; width: max-content; max-width: 220px; padding: 8px 12px; border: 1px solid var(--color-line-strong); border-radius: 10px; background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-soft); font-family: var(--font-sans); font-size: 12px; line-height: 1.5; text-align: center; white-space: normal; translate: -50% 6px; opacity: 0; visibility: hidden; transition: opacity var(--dur-base), translate var(--dur-base) var(--ease-out-expo), visibility var(--dur-base); }
- .months a:is(:hover,:focus-visible) .tip { opacity: 1; visibility: visible; translate: -50% 0; }
- .months li:first-child .tip { left: 0; translate: 0 6px; }
- .months li:first-child a:is(:hover,:focus-visible) .tip { translate: 0 0; }
- .months li:last-child .tip { left: auto; right: 0; translate: 0 6px; }
- .months li:last-child a:is(:hover,:focus-visible) .tip { translate: 0 0; }
- @media (hover: none) {
-  .months a:focus .tip { opacity: 1; visibility: visible; translate: -50% 0; }
-  .months li:first-child a:focus .tip,.months li:last-child a:focus .tip { translate: 0 0; }
+ .months a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: end; height: 115px; gap: 9px; }
+ .bar {
+  position: relative;
+  display: block;
+  width: min(52%,26px);
+  height: max(2px, calc(var(--share) * 80px));
+  background: var(--color-accent);
  }
- .latest { color: var(--color-ink-muted); font-size: 13px; }
- .latest a { color: var(--color-ink-soft); }
- .latest a:is(:hover,:focus-visible) { color: var(--color-accent-strong); }
+ .is-empty .bar { height: 1px; background: var(--color-line-strong); }
+ .is-now .bar, .months a:is(:hover,:focus-visible) .bar { background: var(--color-vermilion); }
+ .month { font-size: 12px; color: var(--color-ink-muted); }
+ .count { position: absolute; bottom: 100%; width: 100%; text-align: center; font-size: 12px; }
+ .tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: min(250px, 80vw);
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 13px;
+  pointer-events: none;
+  visibility: hidden;
+ }
+ .months li:nth-child(-n+3) .tip { left: 0; }
+ .months li:nth-last-child(-n+3) .tip { right: 0; }
+ .months a:is(:hover,:focus-visible) .tip { visibility: visible; }
+ .timeline-foot { margin-top: 10px; }
+ .latest { font-size: 14px; color: var(--color-ink-muted); }
+ .latest a { color: var(--color-ink); }
+ .outro-desc { padding: 18px 0 10px; }
+ .outro-action { min-height: 42px; display: flex; align-items: center; gap: 9px; font-size: 14px; }
+ .outro-action-val { margin-left: auto; color: var(--color-accent); }
+ .topic-row { display: flex; gap: 0 16px; flex-wrap: wrap; margin-top: 6px; color: var(--color-ink-muted); font-size: 13px; }
+ .topic-row a { display: inline-flex; min-height: 40px; align-items: center; }
 
- .outro-panel { justify-content: space-between; gap: 18px; }
- .outro-greet { margin-top: 6px; font-size: 24px; line-height: 1.3; }
- .outro-desc { margin-top: 8px; color: var(--color-ink-soft); font-size: 14px; line-height: 1.75; }
- .outro-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
- .outro-action { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 14px 16px; border: 1px solid var(--color-line); border-radius: var(--radius-inner); background: var(--color-paper); transition: border-color var(--dur-base), background-color var(--dur-base); }
- .outro-action:is(:hover,:focus-visible) { border-color: var(--color-accent); background: var(--color-surface-soft); }
- .outro-action-label { color: var(--color-ink); font-size: 14px; font-weight: 600; }
- .outro-action-val { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
- .topic-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--color-line); }
- .topic-row a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-soft); font-size: 12.5px; transition: border-color var(--dur-base), background-color var(--dur-base), color var(--dur-base); }
- .topic-row a:is(:hover,:focus-visible) { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-strong); }
- .topic-row .topic-projects { color: var(--color-accent-strong); border-color: var(--color-line-strong); font-weight: 600; }
-
- /* ---------- Entrance Animation (First Session Visit Only) ---------- */
- .reveal { animation: bento-enter var(--dur-enter) var(--ease-out-expo) both; animation-delay: calc(var(--d) * var(--stagger)); }
- :global(:root[data-welcomed]) .reveal { animation: none; }
- @keyframes bento-enter { from { opacity: 0; translate: 0 8px; } }
-
- /* ---------- Responsive Breakpoints (600 / 900 / 1100 + 420) ---------- */
  @media (max-width: 1100px) {
-  .bento-hero { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; }
-  .hero-title { font-size: clamp(28px, 1.4rem + 1.35vw, 34px); }
-  .hero-break { display: none; }
-  .bento-mid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .monograph-card { padding: 22px 20px; }
-  .outro-actions { grid-template-columns: minmax(0, 1fr); }
+  .feed-item a { grid-template-columns: 44px minmax(0,1fr) auto 52px; gap: 10px; }
+  .feed-title { font-size: 16px; }
+  .feed-read { font-size: 11.5px; }
+  .now-item { gap: 10px; }
+  .hero-stats { gap: 9px; }
+  .monograph-card { padding-inline: 24px; }
  }
  @media (max-width: 900px) {
-  .bento-hero,.bento-mid,.monographs-grid,.home-projects-grid,.bento-foot { grid-template-columns: minmax(0, 1fr); }
-  .hero-main { padding: 6px 0 0; }
-  .monograph-card { padding: 22px 0; border-left: 0; }
-  .monograph-card + .monograph-card { border-top: 1px solid var(--color-line); }
-  .monograph-card::before { display: none; }
+  .bento-hero { min-height: 285px; }
+  .river { left: 43%; width: 76vw; mask-image: linear-gradient(to right, transparent, black 23%); }
+  .hero-main { padding-block: 32px; }
+  .hero-title { margin-block: 12px; }
+  .hero-actions { margin-top: 20px; }
+  .hero-actions .zen-btn { padding-inline: 14px; }
+  .socials { padding-left: 0; }
+  .socials::before { margin-right: 4px; }
+  .spread { grid-template-columns: minmax(0,1fr); gap: var(--section-gap); }
+  .now-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
+  .now-item { grid-template-columns: auto minmax(0,1fr); align-items: start; }
+  .now-item > :global(svg) { display: none; }
+  .now-foot { margin-top: 8px; }
+  .monograph-card { padding-inline: 18px; }
+  .outro-panel { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .outro-panel > :is(header,p,nav) { grid-column: 1 / -1; }
+ }
+ @media (max-width: 700px) {
+  .bento-hero { display: flex; flex-direction: column-reverse; }
+  .hero-main { padding: 30px 0 0; }
+  .hero-title { font-size: clamp(30px, 9.7vw, 47px); }
+  .hero-bio { font-size: clamp(13px, 3.9vw, 16px); line-height: 1.85; }
+  .hero-actions { gap: 9px; margin-top: 16px; }
+  .river { position: static; width: 131%; margin-left: 13%; margin-top: 6px; mask-image: none; }
+ }
+ @media (max-width: 760px) {
+  .now-list { display: block; }
+  .now-item { grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 14px; padding-block: 14px; }
+  .now-item > :global(svg) { display: block; }
+  .now-label { font-size: 12px; }
+  .now-text { margin-top: 0; }
+  .monographs-grid { display: block; padding-top: 0; }
+  .monograph-card { display: block; padding: 20px 0; }
+  .monograph-card + .monograph-card { border-left: 0; border-top: 1px solid var(--color-line); }
+  .monograph-card h3 { margin-top: 8px; }
+  .monograph-desc { margin-top: 7px; }
+  .monograph-card:last-child { padding-bottom: 0; }
+  .life-gallery { grid-template-columns: 1fr 1fr; gap: 14px 10px; margin-block: 18px; }
+  .life-photo-media { height: auto; aspect-ratio: 4 / 3; }
+  .life-photo-cap { margin-top: 5px; font-size: 13px; }
+  .life-essay { align-items: start; flex-direction: column; gap: 0; }
  }
  @media (max-width: 600px) {
-  .home-page { padding-top: 18px; }
-  .bento-hero { gap: 22px; padding-block: 6px 0; }
-  .now-card,.notes-panel,.life-panel,.home-project-card,.timeline-panel,.outro-panel { padding: 20px; }
-  .hero-title { font-size: clamp(26px, 7vw, 31px); line-height: 1.28; }
-  .hero-break { display: none; }
-  .feed-item a { grid-template-columns: 48px minmax(0, 1fr); gap: 6px 10px; padding: 13px 6px; margin-inline: -6px; }
-  .feed-tag,.feed-read { display: none; }
-  .months { gap: 4px; height: 132px; }
-  .bar { width: min(100%, 16px); height: calc(var(--s) * 80px + 4px); }
+  .hero-issue { font-size: 12px; }
+  .hero-actions .zen-btn { padding-inline: clamp(8px, 2.45vw, 13px); min-height: 44px; gap: 6px; }
+  .socials { margin-left: auto; }
+  .socials::before { display: none; }
+  .socials a { width: 44px; }
+  .journal { padding-top: 19px; }
+  .panel-head { padding-bottom: 5px; min-height: 50px; }
+  .home-tag-filters { gap: 0; --filter-offset: -6px; }
+  .home-tag-filters button { min-height: 44px; padding-inline: 6px; font-size: 13px; }
+  .feed-item a { grid-template-columns: 40px minmax(0,1fr); gap: 10px; padding-block: 14px; }
+  .feed-time { font-size: 11.5px; }
+  .feed-title { line-height: 1.6; }
+  .feed-title > span { display: inline-block; max-width: 100%; text-wrap: pretty; vertical-align: top; }
+  .feed-tag, .feed-read { display: none; }
+  .more { font-size: 13px; }
   .month { font-size: 11px; }
+  .months { padding-top: 28px; }
   .tip { display: none; }
-  .outro-actions { grid-template-columns: minmax(0, 1fr); }
+  .timeline-foot { flex-direction: column; align-items: start; gap: 0; }
+  .latest { font-size: 13px; }
+  .outro-panel { display: block; }
  }
- @media (max-width: 420px) {
-  .now-card,.notes-panel,.life-panel,.home-project-card,.timeline-panel,.outro-panel { padding: 18px; }
-  .hero-foot { flex-direction: column; align-items: flex-start; }
-  .months { gap: 3px; height: 120px; }
-  .month { font-size: 10px; }
+ @media (max-width: 380px) {
+  .hero-actions .zen-btn { padding-inline: 10px; font-size: 13px; }
+  .hero-actions .zen-btn :global(svg) { display: none; }
+  .hero-stats { gap: 8px; }
  }
- @media (pointer: coarse) {
-  .home-tag-filters button { min-height: 36px; }
-  .topic-row a { min-height: 40px; }
+ @media (max-width: 350px) {
+  .hero-actions { gap: 5px; }
+  .hero-actions .zen-btn { padding-inline: 7px; }
  }
 </style>

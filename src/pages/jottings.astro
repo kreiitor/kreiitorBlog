@@ -10,7 +10,7 @@ const day = (date: Date) => `${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 
 ---
 <BaseLayout title={sections.writing.label} description="日常的片刻：不成体系，随手写下的几句话。">
  <div data-pagefind-ignore>
-  <PageIntro eyebrow="日常的片刻" title={sections.writing.label} mark="frame"><p>不成体系，也不求有用。日常里随手写下的几句话。</p></PageIntro>
+  <PageIntro title={sections.writing.label} mark="frame"><p>工作之外，记下家常菜的做法和路上的见闻。</p></PageIntro>
 
   <section class="page-shell jottings-section" aria-labelledby="jottings-words">
    <header class="jottings-head"><h2 id="jottings-words">按时间</h2><span>{jottings.length} 篇</span></header>
@@ -27,7 +27,7 @@ const day = (date: Date) => `${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 
  </div>
 </BaseLayout>
 <style>
- .jottings-section { margin-top: 56px; }
+ .jottings-section { margin-top: 38px; }
  .jottings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 14px; margin-bottom: 8px; border-bottom: 1.5px solid var(--color-line-strong); }
  .jottings-head h2 { font-size: clamp(22px,1rem + .8vw,28px); }
  .jottings-head span { color: var(--color-ink-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
