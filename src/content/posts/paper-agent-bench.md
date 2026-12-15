@@ -2,6 +2,7 @@
 title: "编程 Agent 评测基准：R2E、DevEval 与 FeatureBench"
 description: "整理 R2E、DevEval 和 FeatureBench 三个编程 Agent 基准的任务构造、测试生成与指标。"
 pubDate: 2026-10-26
+updatedDate: 2026-12-16
 tags:
   - "论文阅读"
   - "AI Agent"
@@ -40,9 +41,9 @@ R2E 论文指出，即使是主流 Python 仓库，也普遍缺少可直接用�
 
 ## DevEval：与真实仓库对齐的代码生成基准
 
-发表于 Findings of ACL 2024（*DevEval: A Manually-Annotated Code Generation Benchmark Aligned with Real-World Code Repositories*）。针对当时基准未能反映真实仓库开发形态的问题，DevEval 提出三项要求：同时覆盖孤立函数与多依赖函数、标注自然语言依赖与代码依赖、采用基于执行的评测指标。
+发表于 Findings of ACL 2024（*DevEval: A Manually-Annotated Code Generation Benchmark Aligned with Real-World Code Repositories*，[ACL Anthology](https://aclanthology.org/2024.findings-acl.214/) / [arXiv:2405.19856](https://arxiv.org/abs/2405.19856)）。针对当时基准未能反映真实仓库开发形态的问题，DevEval 提出三项要求：同时覆盖孤立函数与多依赖函数、标注自然语言依赖与代码依赖（区分同文件、类内与跨文件依赖）、采用基于执行的评测指标。
 
-任务形式是给定函数签名、依赖和完整仓库，让模型聚焦于函数粒度的仓库级依赖补全。
+任务形式是给定函数签名、依赖和完整仓库，让模型聚焦于函数粒度的仓库级依赖补全；数据集由 13 名专业开发者人工标注，涵盖 100 多个真实仓库、1800 余个测试样本。
 
 指标两个：`pass@k` 衡量函数生成的正确性，`recall@k` 衡量模型对上下文的使用是否准确。
 
@@ -52,13 +53,13 @@ R2E 论文指出，即使是主流 Python 仓库，也普遍缺少可直接用�
 
 ## FeatureBench：复杂功能开发的 Agent 评测
 
-发表于 ICLR 2026。出发点是不少现有代码基准仅考察单个 PR 的缺陷修复，或停留在不执行代码的静态评估，且数据构造自动化程度有限。
+发表于 ICLR 2026（*FeatureBench: Benchmarking Agentic Coding for Complex Feature Development*，[arXiv:2602.10975](https://arxiv.org/abs/2602.10975) / [OpenReview](https://openreview.net/forum?id=41xrZ3uGuI)）。出发点是不少现有代码基准仅考察单个 PR 的缺陷修复，或停留在不执行代码的静态评估，且数据构造自动化程度有限。
 
-论文主张做功能级（feature-level）的编程 Agent 基准，并给出了 PR 级方法不够用的四条理由：
+论文主张做功能级（feature-level）的编程 Agent 基准，首批基于 24 个开源仓库构建了 200 个任务，并给出了 PR 级方法不够用的四条理由：
 
 - 功能级别需要清晰的规格说明（spec）；
 - 一个功能常常分散在多次 PR 里；
 - PR 本身缺少标签，难以判断哪些提交对某个功能有贡献；
 - 基于 PR 历史的方法受限于既有提交拆分，任务只能落在固定的历史组合上，不利于灵活构造和扩展。
 
-测试沿用 `fail-to-pass`（F2P）与 `pass-to-pass`（P2P）的判定方式：前者验证新功能测试通过，后者确保仓库原有回归测试不被破坏。
+为此，FeatureBench 采用测试驱动的自动化构造流水线：从单元测试出发追踪函数依赖关系，从而把目标功能从背景代码中拆分并隔离成可执行的容器任务。测试沿用 `fail-to-pass`（F2P）与 `pass-to-pass`（P2P）的判定方式：前者验证新功能测试通过，后者确保仓库原有回归测试不被破坏。

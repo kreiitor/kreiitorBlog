@@ -4,31 +4,31 @@
     400,
     600
   ],
-  "corpusGlyphCount": 1709,
+  "corpusGlyphCount": 1721,
   "files": {
     "journal-serif-sc-400-0.woff2": {
-      "bytes": 130620,
-      "sha256": "018e81fdde1def79fbd85e5e96f376842ff845e8eaef9c29380f001227dfa93f"
+      "bytes": 130648,
+      "sha256": "3142c3282361019f9c5735e55221eb60633de9e87bd25ec50424b46a8877def1"
     },
     "journal-serif-sc-400-1.woff2": {
-      "bytes": 147944,
-      "sha256": "456eb193be8af6bde91f653e9e989532a973b9b0c28fa0b1bd6adfaa3ce120dc"
+      "bytes": 147740,
+      "sha256": "56f1a9279fac77b0858c8f751884a5af50c91cbdb06b7ec0e4a023c7fc1b87fd"
     },
     "journal-serif-sc-400-2.woff2": {
-      "bytes": 45284,
-      "sha256": "9e9be70b4b676d39c009e775494779af507f0dab223a3191c25384a7dbcb86c9"
+      "bytes": 47904,
+      "sha256": "091db4cb2aaecaf69a4b915a8f64665f14f51529200a53bc1c45b06059610218"
     },
     "journal-serif-sc-600-0.woff2": {
-      "bytes": 132652,
-      "sha256": "a5731475a5a66ed9ac8f70b19a137ae163b1e72aae463c2c0f95295a33a85e9c"
+      "bytes": 132556,
+      "sha256": "da9652fa4e226522dacd67be0dd2d97c6101cd097deb82cc7790c0d3783e763a"
     },
     "journal-serif-sc-600-1.woff2": {
-      "bytes": 150184,
-      "sha256": "f878080b1d005db3ff1088baea9bff25683114a4c66e5cf7ff1f85472e71759e"
+      "bytes": 150108,
+      "sha256": "104588b830b1574c52c0263394ef13328ac3c5b51de1a148b3de7a61f4a29ddd"
     },
     "journal-serif-sc-600-2.woff2": {
-      "bytes": 46000,
-      "sha256": "03f44497c0100132ca6c258870a054e1b32e9444486521d8ce4654db1cca9089"
+      "bytes": 48620,
+      "sha256": "1cfde7a757a7e7b7bff47875995a1dda3d08fc92eacd286c1a5942bcd18505b3"
     },
     "journal-serif-latin-normal.woff2": {
       "bytes": 79452,

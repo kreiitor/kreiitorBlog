@@ -5,13 +5,13 @@ pubDate: 2026-10-14
 updatedDate: 2026-10-26
 tags:
   - "算法"
-  - "cpp"
+  - "C++"
 category: knowledge
 cover: /covers/post-code-cpp.svg
 featured: true
 ---
 
-这份手册给「学过 C++ 语法但手生」的人用，目标是把刷题需要的那部分 C++ 捡回来。没写过 C++ 的，先看第 0 节；写过但很久没用的，直接从第 1 节开始。LeetCode 只要求写 `Solution` 类，模板元编程、RAII 这些与刷题无关的部分不用碰。
+这份手册给「学过 C++ 语法但手生」的人用，目标是把刷题需要的那部分 C++ 捡回来。没写过 C++ 的，先看第 0 节；写过但很久没用的，直接从第 1 节开始。LeetCode 只要求写 `Solution` 类，模板元编程、RAII 这些与刷题无关的部分不用碰。配套完整题目实现可参考 [Hot 100 算法题解](/blog/hot100-algorithm-solutions/)。
 
 ---
 

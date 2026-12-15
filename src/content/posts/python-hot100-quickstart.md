@@ -11,7 +11,7 @@ cover: /covers/post-code-python.svg
 featured: true
 ---
 
-这份手册给「学过 Python 基础但手生」的人用，目标是把刷题需要的那部分 Python 捡回来。没写过 Python 的，先看第 0 节；写过但很久没用的，直接从第 1 节开始。Python 的代码量少，但运行常数开销较大，所以要知道哪些写法既短又不拖性能。
+这份手册给「学过 Python 基础但手生」的人用，目标是把刷题需要的那部分 Python 捡回来。没写过 Python 的，先看第 0 节；写过但很久没用的，直接从第 1 节开始。Python 的代码量少，但运行常数开销较大，所以要知道哪些写法既短又不拖性能。配套完整题目实现可参考 [Hot 100 算法题解](/blog/hot100-algorithm-solutions/)。
 
 ---
 

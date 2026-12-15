@@ -8,6 +8,7 @@ tags:
   - 软件工程
   - 实验复现
 draft: false
+category: knowledge
 cover: /covers/post-llm.svg
 featured: true
 ---

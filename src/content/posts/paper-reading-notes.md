@@ -8,6 +8,7 @@ tags:
   - 学术写作
   - 方法分析
 draft: false
+category: knowledge
 cover: /covers/post-paper.svg
 featured: true
 ---
@@ -88,3 +89,5 @@ featured: true
 - 每周：把同一主题的笔记放在一起，更新横向矩阵。
 - 写作前：只读矩阵和“可复用表达”，再回到原论文核对关键数字与引用。
 - 投稿前：检查每条引用是否真的支持正文中的那句话，避免把作者推断写成既定事实。
+
+延伸阅读：[英文文献阅读最佳实践](/blog/english-reading-best-practices/)、[英文文献 AI 辅助领域研究与文献积累最佳实践](/blog/ai-assisted-literature-review/)。

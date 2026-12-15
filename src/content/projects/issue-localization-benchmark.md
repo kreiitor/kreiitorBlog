@@ -5,7 +5,7 @@ pubDate: 2026-03-09
 tags:
   - 软件工程
   - LLM
-  - Benchmark
+  - 评测
 status: 进行中
 featured: true
 cover: /covers/project-benchmark.svg

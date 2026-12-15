@@ -2,11 +2,12 @@
 title: "MCP 服务器增强 AI 代理网络搜索与网页抓取能力指南"
 description: "系统整理增强 AI 代理网络搜索与网页抓取能力的 MCP 服务器方案，覆盖搜索聚合、JS 渲染、反爬绕过和深度研究四类场景。"
 pubDate: 2026-05-29
-updatedDate: 2026-10-26
+updatedDate: 2026-12-16
 tags:
   - AI
   - MCP
   - 工具
+category: knowledge
 draft: true
 cover: /covers/post-tools.svg
 ---
@@ -66,7 +67,7 @@ AI 代理自带的 `WebFetch` 不执行 JavaScript，遇到 SPA、动态加载�
 
 ### 3.1 `mcp-omnisearch`（一站式聚合）
 
-**GitHub**：`https://github.com/spences10/mcp-omnisearch`
+**GitHub**：[spences10/mcp-omnisearch](https://github.com/spences10/mcp-omnisearch)
 
 统一接口聚合 Tavily、Brave、Kagi、Exa 多个搜索引擎，并整合 Firecrawl/Tavily 内容提取和 GitHub 搜索。工具会自动检测当前配置了哪些 API Key，只启用对应搜索源。
 
@@ -100,7 +101,7 @@ AI 代理自带的 `WebFetch` 不执行 JavaScript，遇到 SPA、动态加载�
 
 ### 3.2 `multi-search-mcp`（自动回退切换）
 
-**GitHub**：`https://github.com/guptabhishek/multi-search-mcp`
+**GitHub**：[guptabhishek/multi-search-mcp](https://github.com/guptabhishek/multi-search-mcp)
 
 自动在 Tavily → Google → DuckDuckGo → Brave 之间依次回退切换，充分复用各搜索源的免费额度，支持优先级和随机策略。
 
@@ -110,7 +111,7 @@ AI 代理自带的 `WebFetch` 不执行 JavaScript，遇到 SPA、动态加载�
 
 ### 4.1 Pilot MCP（免费且易上手）
 
-**GitHub**：https://github.com/TacosyHorchata/Pilot  
+**GitHub**：[TacosyHorchata/Pilot](https://github.com/TacosyHorchata/Pilot)  
 **npm**：`pilot-mcp`
 
 通过 Chrome 扩展控制本机日常使用的真实浏览器标签页。由于复用用户本地的浏览器会话（含已登录状态、浏览历史与 Cookie），相较无头浏览器显著降低被 Cloudflare 等反爬系统拦截的概率。
@@ -152,7 +153,7 @@ npx pilot-mcp --install-extension
 
 ### 4.2 Firecrawl MCP（托管方案）
 
-**GitHub**：https://github.com/firecrawl/firecrawl-mcp-server
+**GitHub**：[firecrawl/firecrawl-mcp-server](https://github.com/firecrawl/firecrawl-mcp-server)
 
 提供托管抓取服务，整合搜索、JS 渲染、反爬代理与自动化抓取流程，适合希望减少本地浏览器维护成本的场景。
 
@@ -189,7 +190,7 @@ npx pilot-mcp --install-extension
 
 ### 4.3 `stealth-agent-browser-mcp`（开源反爬方案）
 
-**npm**：https://www.npmjs.com/package/stealth-agent-browser-mcp
+**npm**：[stealth-agent-browser-mcp](https://www.npmjs.com/package/stealth-agent-browser-mcp)
 
 基于 `rebrowser-playwright` 在 CDP 协议层修补 `Runtime.Enable` 等常见检测泄露点，并配合行为模拟与指纹检测基准测试工具（如 CreepJS、pixelscan、BrowserLeaks）进行验证。
 
@@ -230,7 +231,7 @@ npx pilot-mcp --install-extension
 
 ### 4.4 Browserbase MCP（云浏览器集群）
 
-**GitHub**：https://github.com/browserbase/mcp-server-browserbase
+**GitHub**：[browserbase/mcp-server-browserbase](https://github.com/browserbase/mcp-server-browserbase)
 
 云端弹性无服务器浏览器平台（支持 Stagehand / Playwright 等工作流），适合需要并发会话而不想自建浏览器集群的场景。
 
@@ -263,9 +264,9 @@ npx pilot-mcp --install-extension
 
 | 方案 | 链接 | 特点 |
 |------|------|------|
-| Cybr Ghost MCP | https://lobehub.com/mcp/m4st3r-c0ntr0l-cybr-ghost | 从 Firefox 源码级别修补反检测，16 个工具 |
-| puppeteer-real-browser-mcp | https://github.com/withLinda/puppeteer-real-browser-mcp-server | 真实 Chrome + reCAPTCHA/hCaptcha/Turnstile 处理 |
-| ScrapeOps MCP | https://www.npmjs.com/package/@scrapeops/mcp | 住宅/移动代理池，12+ 国家，LLM 结构化提取 |
+| Cybr Ghost MCP | [LobeHub MCP](https://lobehub.com/mcp/m4st3r-c0ntr0l-cybr-ghost) | 从 Firefox 源码级别修补反检测，16 个工具 |
+| puppeteer-real-browser-mcp | [withLinda/puppeteer-real-browser-mcp-server](https://github.com/withLinda/puppeteer-real-browser-mcp-server) | 真实 Chrome + reCAPTCHA/hCaptcha/Turnstile 处理 |
+| ScrapeOps MCP | [@scrapeops/mcp](https://www.npmjs.com/package/@scrapeops/mcp) | 住宅/移动代理池，12+ 国家，LLM 结构化提取 |
 
 ---
 
@@ -273,13 +274,13 @@ npx pilot-mcp --install-extension
 
 ### 5.1 Topic Deep Diver
 
-**LobeHub**：https://lobehub.com/zh/mcp/rouhim-topic-deep-diver
+**LobeHub**：[rouhim-topic-deep-diver](https://lobehub.com/zh/mcp/rouhim-topic-deep-diver)
 
 面向多步调研的自主研究代理，支持对接多种公开及学术搜索引擎（如 Google Scholar、PubMed、arXiv），将复杂查询拆解为子问题并迭代检索、评估与综合，生成带引用来源的研究报告。
 
 ### 5.2 WET-MCP（自托管学术搜索）
 
-**GitHub**：https://github.com/n24q02m/wet-mcp
+**GitHub**：[n24q02m/wet-mcp](https://github.com/n24q02m/wet-mcp)
 
 基于 SearXNG 的自托管元搜索引擎，聚合 6 个学术数据源（Google Scholar、arXiv、PubMed、CrossRef、Semantic Scholar、BASE），支持多级网页提取、研究综合与版本感知的库文档搜索，所有检索数据保留在自有服务器内。
 

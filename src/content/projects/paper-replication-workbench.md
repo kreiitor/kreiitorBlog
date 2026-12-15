@@ -21,4 +21,4 @@ cover: /covers/project-replication.svg
 
 ## 配套经验沉淀
 
-工作台沉淀下来的阅读方法、误差排查记录与基线评测脚本分别收在 [论文精读笔记框架](/blog/paper-reading-notes/) 和 [AgentBench 论文与实现梳理](/blog/paper-agent-bench/)，让算法实现与理论分析保持同一条脉络。
+工作台沉淀下来的阅读方法、误差排查记录与基线评测脚本分别收在 [论文精读笔记框架](/blog/paper-reading-notes/) 和 [编程 Agent 评测基准梳理](/blog/paper-agent-bench/)，让算法实现与理论分析保持同一条脉络。

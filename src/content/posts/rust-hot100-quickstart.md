@@ -11,7 +11,7 @@ cover: /covers/post-code-rust.svg
 featured: true
 ---
 
-学过 Rust 语法但手生的人，可以直接用 Rust 刷 Hot100。链表、树、图题上会碰到所有权和借用的摩擦，处理办法集中在第 1 节和第 3 节。没写过 Rust 的，先看第 0 节和第 1.2 节。
+学过 Rust 语法但手生的人，可以直接用 Rust 刷 Hot100。链表、树、图题上会碰到所有权和借用的摩擦，处理办法集中在第 1 节和第 3 节。没写过 Rust 的，先看第 0 节和第 1.2 节。题目解法与思路可结合 [Hot 100 算法题解](/blog/hot100-algorithm-solutions/) 对照练习。
 
 ---
 

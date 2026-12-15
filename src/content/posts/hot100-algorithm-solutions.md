@@ -1,7 +1,8 @@
 ---
-title: "Hot 100 算法题解：哈希、数组、链表、树与图"
-description: "通过 53 道题掌握哈希、双指针、滑动窗口、数组、链表、树与图，附 C++ 和 Python 实现。"
+title: "Hot 100 算法题解：全 100 题专题整理"
+description: "按专题整理力扣 Hot 100 全部 100 道题，覆盖哈希、双指针、链表、树图、回溯、二分、栈堆、贪心与动态规划，附 C++ 与 Python 实现。"
 pubDate: 2026-11-05
+updatedDate: 2026-12-16
 tags:
   - "算法"
   - "C++"
@@ -10,7 +11,7 @@ category: knowledge
 cover: /covers/research/algorithm.webp
 ---
 
-本文按专题分类整理 Hot 100 中的 53 道题，覆盖哈希、双指针、滑动窗口、数组、矩阵、链表、二叉树和图。每题列出题目要求、示例、解题思路，以及 C++ 与 Python 实现，并说明代码中值得留意的语言特性与易混点。代码按 LeetCode 提交接口编写；部分 C++ 使用 C++20，独立运行时需按代码补充标准库头文件或 Python 导入。
+本文按专题分类整理 Hot 100 的全部 100 道题，覆盖哈希、双指针、滑动窗口、子串、数组、矩阵、链表、二叉树、图论、回溯、二分查找、栈、堆、贪心、动态规划与技巧。每题列出题目要求、示例、解题思路，以及 C++ 与 Python 实现，并说明代码中值得留意的语言特性与易混点。代码按 LeetCode 提交接口编写；部分 C++ 使用 C++20，独立运行时需按代码补充标准库头文件或 Python 导入。配套语法与模板速查见 [C++ 刷 Hot100 速拾手册](/blog/cpp-hot100-quickstart/) 与 [Python 刷 Hot100 速拾手册](/blog/python-hot100-quickstart/)。
 
 ## 两数之和
 
@@ -1674,13 +1675,15 @@ class Solution:  # 分三步：找到前半段尾节点、反转后半段链表�
         return True
     
     def isPalindrome(self, head: Optional[ListNode]) -> bool:
+        if not head or not head.next:
+            return True
         firstHalfNode = self.NodeofFirstHalf(head)
         firstHalfNode.next = self.reverseLinked(firstHalfNode.next)
         return self.judgment(head, firstHalfNode.next) 
 ```
 **Python 知识点：**
 - 辅助方法作为类实例方法调用时要显式传入 `self`，例如 `self.reverseLinked(...)`。
-- 当前实现没有先判断 `head is None`，空链表输入会在找中点时访问 `None.next`；需要覆盖空链表时应先返回 `True`。
+- 入口先判断 `not head or not head.next`，避免空链表在找中点时访问 `None.next` 报错。
 - 反转后半链表会改变原链表结构；若调用方要求结构不变，比较后还需再反转一次恢复。
 
 ## 环形链表
@@ -2021,7 +2024,7 @@ public:
         ListNode dummy = ListNode();
         dummy.next = head;
         ListNode *fast=&dummy, *slow=&dummy;//slow是删除节点的上一个
-        for(int i;i<=n;++i){
+        for(int i=0;i<=n;++i){
             fast = fast->next;
         }
         while(fast){
@@ -2035,7 +2038,7 @@ public:
 ```
 **C++ 知识点：**
 - 哑节点让“删除首节点”和删除中间节点使用同一条 `slow->next = slow->next->next` 逻辑。
-- 当前代码 `for (int i; i <= n; ++i)` 中 `i` 未初始化，读取它会产生未定义行为；循环变量应从 `0` 显式初始化。
+- `for (int i = 0; i <= n; ++i)` 显式初始化循环变量 `i = 0` 并前进 `n + 1` 步，让慢指针正好停在待删除节点的前驱。
 
 ### Python 代码
 ```python
@@ -3072,10 +3075,12 @@ public:
     }
 
     bool isSymmetric1(TreeNode* root) {
+        if(!root) return true;
         return isMirror(root->left,root->right);
     }
 
     bool isSymmetric(TreeNode* root) {
+        if(!root) return true;
         queue<pair<TreeNode*,TreeNode*>> q;
         q.push({root->left,root->right});
         while(!q.empty()){
@@ -3100,7 +3105,7 @@ public:
 ```
 **C++ 知识点：**
 - 队列中可以保存空节点指针，用来区分两侧形状；必须先判空，再访问 `node->val`。
-- 当前 `isSymmetric` 直接读取 `root->left`，若要覆盖空根输入，需在入口先返回 `true`。
+- 入口先检查 `if (!root) return true;`，避免空树调用时直接解引用 `root->left`。
 
 ### Python 代码
 ```python
@@ -3112,6 +3117,8 @@ public:
 #         self.right = right
 class Solution:
     def isSymmetric1(self, root: TreeNode | None) -> bool:
+        if not root:
+            return True
         q = deque()
         q.append((root.left, root.right))
         while q:
@@ -3127,6 +3134,8 @@ class Solution:
         return True
     
     def isSymmetric(self, root: TreeNode | None) -> bool:
+        if not root:
+            return True
         def isMirror(node1, node2):
             if not node1 and not node2:
                 return True
@@ -3139,7 +3148,7 @@ class Solution:
 ```
 **Python 知识点：**
 - 队列中的 `(node1, node2)` 元组可同时保存两个待比较引用；`deque.popleft()` 按广度优先取出。
-- 当前入口会访问 `root.left`；空树用例需先判断 `root is None` 并返回 `True`。
+- 递归与迭代入口都先判断 `if not root: return True`，保证空树输入不会访问 `None.left`。
 
 ## 二叉树的直径
 
@@ -4020,7 +4029,7 @@ class Solution:
                 visited[i][j] = True
                 qu = deque([(i,j)])
                 while qu:
-                    row, col = qu.pop()
+                    row, col = qu.popleft()
                     for d_r, d_c in direction:
                         next_row = row+d_r
                         next_col = col+d_c
@@ -4031,7 +4040,7 @@ class Solution:
 ```
 **Python 知识点：**
 - 访问矩阵使用 `[[False] * n for _ in range(m)]`，确保每一行是独立列表。
-- 变量名是 `deque`，但代码调用 `pop()` 从右侧取元素，实际执行的是 DFS 栈；换成 `popleft()` 才是 BFS。
+- 使用 `deque.popleft()` 从队首 O(1) 出队执行广度优先搜索；若用普通列表的 `pop(0)` 会触发 O(n) 元素搬移。
 
 ## 腐烂的橘子
 
@@ -4219,3 +4228,2780 @@ class Solution:
 **Python 知识点：**
 - `for u, v in prerequisites` 用序列解包直接取出一条二元关系。
 - `[[] for _ in range(numCourses)]` 为每门课创建独立邻接表，不能写成 `[[]] * numCourses`，否则各项会指向同一个列表。
+
+## 实现 Trie (前缀树)
+
+**题目描述：** 实现前缀树 `Trie`，支持初始化、插入仅含小写英文字母的字符串 `insert(word)`、精确查找完整字符串 `search(word)`，以及判断是否存在以 `prefix` 开头的字符串 `startsWith(prefix)`。
+
+**示例：** 依次执行 `insert("apple")`、`search("apple")`、`search("app")`、`startsWith("app")`、`insert("app")`、`search("app")`，查询结果依次为 `true`、`false`、`true`、`true`。
+
+**解题思路：**
+1. 每个节点维护 26 个小写字母对应的子节点指针，以及标记该节点是否为某个完整单词结尾的布尔值 `isEnd`。
+2. 插入时从根节点沿字符逐层向下，缺少子节点就新建，走到末尾后将 `isEnd` 设为 `true`。
+3. 抽取公共辅助函数 `findNode` 沿路径向下匹配；`startsWith` 只需路径存在，`search` 还要求终点 `isEnd` 为真。
+
+### C++ 代码
+```cpp
+class Trie {
+    struct Node {
+        array<unique_ptr<Node>, 26> next{};
+        bool isEnd = false;
+    };
+    unique_ptr<Node> root;
+
+    Node* findNode(const string& s) const {
+        Node* cur = root.get();
+        for (char c : s) {
+            int idx = c - 'a';
+            if (!cur->next[idx]) return nullptr;
+            cur = cur->next[idx].get();
+        }
+        return cur;
+    }
+
+public:
+    Trie() : root(make_unique<Node>()) {}
+
+    void insert(string word) {
+        Node* cur = root.get();
+        for (char c : word) {
+            int idx = c - 'a';
+            if (!cur->next[idx]) {
+                cur->next[idx] = make_unique<Node>();
+            }
+            cur = cur->next[idx].get();
+        }
+        cur->isEnd = true;
+    }
+
+    bool search(string word) {
+        Node* node = findNode(word);
+        return node != nullptr && node->isEnd;
+    }
+
+    bool startsWith(string prefix) {
+        return findNode(prefix) != nullptr;
+    }
+};
+```
+**C++ 知识点：**
+- `std::array<std::unique_ptr<Node>, 26>` 配合值初始化 `{}` 将 26 个子指针默认置空，对象析构时会自动递归释放整棵树，无需手写析构函数。
+- `findNode` 返回只用于观察的裸指针 `cur.get()`，所有权仍由 `unique_ptr` 持有，避免无意义的引用计数或拷贝开销。
+
+### Python 代码
+```python
+class TrieNode:
+    def __init__(self) -> None:
+        self.children: dict[str, TrieNode] = {}
+        self.is_end: bool = False
+
+
+class Trie:
+    def __init__(self) -> None:
+        self.root = TrieNode()
+
+    def _find_node(self, s: str) -> TrieNode | None:
+        cur = self.root
+        for ch in s:
+            if ch not in cur.children:
+                return None
+            cur = cur.children[ch]
+        return cur
+
+    def insert(self, word: str) -> None:
+        cur = self.root
+        for ch in word:
+            if ch not in cur.children:
+                cur.children[ch] = TrieNode()
+            cur = cur.children[ch]
+        cur.is_end = True
+
+    def search(self, word: str) -> bool:
+        node = self._find_node(word)
+        return node is not None and node.is_end
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._find_node(prefix) is not None
+```
+**Python 知识点：**
+- 子节点用字典 `dict[str, TrieNode]` 按需分配键，只存储实际出现的字母分支，稀疏场景下比定长 26 槽列表更省空间。
+- `search` 和 `startsWith` 共用私有辅助方法 `_find_node`，前者额外校验 `node.is_end` 以区分前缀与完整词。
+
+## 全排列
+
+**题目描述：** 给定不含重复元素的整数数组 `nums`，返回所有可能的全排列。排列及结果顺序不限。
+
+**示例：** `nums = [1, 2, 3]`，输出 `[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]`。
+
+**解题思路：**
+1. 用回溯枚举每个位置放哪个数，并用布尔数组 `used` 记录当前路径中已选过的元素下标。
+2. 每次选择一个未使用的数追加到 `path`，标记已使用并递归下一层。
+3. 当 `path` 长度等于原数组长度时记录一组排列；返回前弹出末尾元素并恢复 `used` 状态。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<vector<int>> permute(vector<int>& nums) {
+        int n = nums.size();
+        vector<vector<int>> ans;
+        vector<int> path;
+        vector<bool> used(n, false);
+        auto dfs = [&](auto&& self) -> void {
+            if (static_cast<int>(path.size()) == n) {
+                ans.push_back(path);
+                return;
+            }
+            for (int i = 0; i < n; ++i) {
+                if (used[i]) continue;
+                used[i] = true;
+                path.push_back(nums[i]);
+                self(self);
+                path.pop_back();
+                used[i] = false;
+            }
+        };
+        dfs(dfs);
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- `ans.push_back(path)` 会按值复制当前路径向量，后续在 `path` 上执行 `pop_back` 不会影响已收集的结果。
+- 递归 lambda 通过自身参数 `self` 发起递归调用，捕获外部的 `ans`、`path`、`used` 引用，无需在类中声明成员变量。
+
+### Python 代码
+```python
+class Solution:
+    def permute(self, nums: list[int]) -> list[list[int]]:
+        ans = []
+        path = []
+        used = [False] * len(nums)
+
+        def dfs() -> None:
+            if len(path) == len(nums):
+                ans.append(path.copy())
+                return
+            for i, x in enumerate(nums):
+                if used[i]:
+                    continue
+                used[i] = True
+                path.append(x)
+                dfs()
+                path.pop()
+                used[i] = False
+
+        dfs()
+        return ans
+```
+**Python 知识点：**
+- 收集答案时必须写成 `ans.append(path.copy())`（或 `path[:]`），直接 `ans.append(path)` 只会存下同一个列表引用，回溯结束后全部变空。
+- `used` 与 `path` 属于可变列表，嵌套函数 `dfs` 原地修改它们时不需要声明 `nonlocal`。
+
+## 子集
+
+**题目描述：** 给定元素互不相同的整数数组 `nums`，返回该数组所有可能的子集（幂集）。解集不能包含重复子集，返回顺序不限。
+
+**示例：** `nums = [1, 2, 3]`，输出 `[[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]]`。
+
+**解题思路：**
+1. 用起点下标 `start` 控制每层只能从后续位置挑选元素，避免选出元素相同但顺序不同的重复子集。
+2. 每次进入递归时当前 `path` 本身就是一个合法子集，直接加入答案。
+3. 枚举 `i` 从 `start` 到末尾，将 `nums[i]` 加入路径并递归到 `i + 1`，返回后弹出恢复状态。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        int n = nums.size();
+        vector<vector<int>> ans;
+        vector<int> path;
+        auto dfs = [&](auto&& self, int start) -> void {
+            ans.push_back(path);
+            for (int i = start; i < n; ++i) {
+                path.push_back(nums[i]);
+                self(self, i + 1);
+                path.pop_back();
+            }
+        };
+        dfs(dfs, 0);
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 与全排列不同，子集问题在进入 `dfs` 的第一时间收集 `path`，因此空集 `[]` 会在根调用处自然加入结果。
+- 递归传递下标 `i + 1` 而非截取子向量，避免每层复制数组。
+
+### Python 代码
+```python
+class Solution:
+    def subsets(self, nums: list[int]) -> list[list[int]]:
+        ans = []
+        path = []
+
+        def dfs(start: int) -> None:
+            ans.append(path.copy())
+            for i in range(start, len(nums)):
+                path.append(nums[i])
+                dfs(i + 1)
+                path.pop()
+
+        dfs(0)
+        return ans
+```
+**Python 知识点：**
+- 同样需要 `path.copy()` 保存当前快照，防止后续 `path.append` 和 `path.pop` 改写已记录的子集。
+- 用 `range(start, len(nums))` 推进可选范围，保证索引严格递增，所有子集天然唯一。
+
+## 电话号码的字母组合
+
+**题目描述：** 给定仅包含数字 `'2'` 到 `'9'` 的字符串 `digits`，返回它能表示的所有字母组合。数字到字母的映射与传统九宫格电话按键相同；输入为空时返回空列表。
+
+**示例：** `digits = "23"`，输出 `["ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"]`。
+
+**解题思路：**
+1. 预先建立数字到对应候选字母串的映射表，若 `digits` 为空直接返回空列表。
+2. 按位置下标 `idx` 递归：当前位置取出对应字母集合，依次填入路径字符串并推进到 `idx + 1`。
+3. 当 `idx` 到达 `digits` 长度时，将当前完整字符串加入结果。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<string> letterCombinations(string digits) {
+        if (digits.empty()) return {};
+        static const array<string, 10> mapping = {
+            "", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"
+        };
+        vector<string> ans;
+        string path;
+        auto dfs = [&](auto&& self, int idx) -> void {
+            if (idx == static_cast<int>(digits.size())) {
+                ans.push_back(path);
+                return;
+            }
+            for (char c : mapping[digits[idx] - '0']) {
+                path.push_back(c);
+                self(self, idx + 1);
+                path.pop_back();
+            }
+        };
+        dfs(dfs, 0);
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- `static const array<string, 10>` 只在首次调用时初始化一次，避免每次调用函数都重新构造映射表。
+- `std::string` 支持 `push_back` 和 `pop_back`，适合作为可回溯字符栈原地拼接路径。
+
+### Python 代码
+```python
+class Solution:
+    def letterCombinations(self, digits: str) -> list[str]:
+        if not digits:
+            return []
+        mapping = {
+            "2": "abc", "3": "def", "4": "ghi", "5": "jkl",
+            "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz",
+        }
+        ans = []
+        path = []
+
+        def dfs(idx: int) -> None:
+            if idx == len(digits):
+                ans.append("".join(path))
+                return
+            for ch in mapping[digits[idx]]:
+                path.append(ch)
+                dfs(idx + 1)
+                path.pop()
+
+        dfs(0)
+        return ans
+```
+**Python 知识点：**
+- Python 字符串不可变，使用字符列表 `path` 配合 `push`/`pop`，仅在叶子节点调用 `"".join(path)` 拼接，比逐层拼接新字符串更省内存。
+- 开头显式处理 `not digits`；若漏掉该判断，空输入会到达叶子节点并错误返回 `[""]`。
+
+## 组合总和
+
+**题目描述：** 给定无重复正整数数组 `candidates` 和目标整数 `target`，找出所有和为 `target` 的组合。`candidates` 中的每个数字可以无限制重复选取，但不同组合的元素频次不能完全相同。
+
+**示例：** `candidates = [2, 3, 6, 7]`，`target = 7`，输出 `[[2, 2, 3], [7]]`。
+
+**解题思路：**
+1. 先对 `candidates` 升序排序，便于后续剪枝。
+2. 递归时维护起点 `start` 与剩余目标 `rem`；因为允许重复选当前数，下一层继续从 `i`（而非 `i + 1`）开始枚举，但不能回头选 `i` 之前的数，避免重复组合。
+3. 一旦 `candidates[i] > rem` 就直接 `break` 终止本层循环；当 `rem == 0` 时记录当前组合。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+        sort(candidates.begin(), candidates.end());
+        int n = candidates.size();
+        vector<vector<int>> ans;
+        vector<int> path;
+        auto dfs = [&](auto&& self, int start, int rem) -> void {
+            if (rem == 0) {
+                ans.push_back(path);
+                return;
+            }
+            for (int i = start; i < n; ++i) {
+                if (candidates[i] > rem) break;
+                path.push_back(candidates[i]);
+                self(self, i, rem - candidates[i]);
+                path.pop_back();
+            }
+        };
+        dfs(dfs, 0, target);
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 先排序再在循环中用 `if (candidates[i] > rem) break;` 剪枝，能一次性跳过当前及之后所有更大的候选数。
+- 递归传入 `i` 而非 `i + 1` 允许同一元素被重复使用，同时限制下标不回退以去重。
+
+### Python 代码
+```python
+class Solution:
+    def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
+        candidates.sort()
+        ans = []
+        path = []
+
+        def dfs(start: int, rem: int) -> None:
+            if rem == 0:
+                ans.append(path.copy())
+                return
+            for i in range(start, len(candidates)):
+                if candidates[i] > rem:
+                    break
+                path.append(candidates[i])
+                dfs(i, rem - candidates[i])
+                path.pop()
+
+        dfs(0, target)
+        return ans
+```
+**Python 知识点：**
+- `candidates.sort()` 会原地改变输入数组；题目不要求保留原顺序，排序后的早停剪枝能显著减少无效递归分支。
+- 递归基 `rem == 0` 时加入 `path.copy()`，避免结果列表共享同一个可变 `path` 引用。
+
+## 括号生成
+
+**题目描述：** 给定正整数 `n`，生成并返回所有由 `n` 对括号组成的有效括号字符串，任意顺序均可。
+
+**示例：** `n = 3`，输出 `["((()))", "(()())", "(())()", "()(())", "()()()"]`。
+
+**解题思路：**
+1. 用回溯构造长度为 `2n` 的括号串，记录当前已放入的左括号数 `open` 与右括号数 `close`。
+2. 只要 `open < n`，就可以放一个 `'('`；只要 `close < open`，就可以放一个 `')'`。
+3. 两条约束保证任意前缀的右括号数都不超过左括号数，因此到达长度 `2n` 时必然合法，无需额外校验。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<string> generateParenthesis(int n) {
+        vector<string> ans;
+        string path;
+        auto dfs = [&](auto&& self, int open, int close) -> void {
+            if (static_cast<int>(path.size()) == 2 * n) {
+                ans.push_back(path);
+                return;
+            }
+            if (open < n) {
+                path.push_back('(');
+                self(self, open + 1, close);
+                path.pop_back();
+            }
+            if (close < open) {
+                path.push_back(')');
+                self(self, open, close + 1);
+                path.pop_back();
+            }
+        };
+        dfs(dfs, 0, 0);
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 利用 `close < open` 在构造过程中直接剪掉非法前缀，每条到达长度 `2 * n` 的路径都天然是有效括号组合。
+- 仅使用一个 `string path` 配合 `push_back`/`pop_back`，避免每层按值复制中间字符串。
+
+### Python 代码
+```python
+class Solution:
+    def generateParenthesis(self, n: int) -> list[str]:
+        ans = []
+        path = []
+
+        def dfs(open_cnt: int, close_cnt: int) -> None:
+            if len(path) == 2 * n:
+                ans.append("".join(path))
+                return
+            if open_cnt < n:
+                path.append("(")
+                dfs(open_cnt + 1, close_cnt)
+                path.pop()
+            if close_cnt < open_cnt:
+                path.append(")")
+                dfs(open_cnt, close_cnt + 1)
+                path.pop()
+
+        dfs(0, 0)
+        return ans
+```
+**Python 知识点：**
+- 形参命名为 `open_cnt` 而非 `open`，避免遮蔽 Python 内置函数 `open()`。
+- `path` 用列表模拟字符栈，在终点处用 `"".join(path)` 一次性生成目标字符串。
+
+## 单词搜索
+
+**题目描述：** 给定 `m × n` 二维字符网格 `board` 和非空字符串 `word`，判断是否存在一条由上下左右相邻格连成的路径，按顺序拼出 `word`。同一单元格在单次匹配中不能重复使用。
+
+**示例：** `board = [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]]`，`word = "ABCCED"`，输出 `true`。
+
+**解题思路：**
+1. 遍历网格中的每个单元格，将其作为 `word[0]` 的候选起点启动 DFS。
+2. 若当前格子字符不匹配返回 `false`；若已是最后一个字符则返回 `true`。
+3. 暂存当前字符并将其改写为特殊标记，向四个相邻方向递归；无论分支是否命中，退出前都恢复原字符。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    bool exist(vector<vector<char>>& board, string word) {
+        int m = board.size(), n = board[0].size();
+        int len = word.size();
+        static constexpr int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        auto dfs = [&](auto&& self, int r, int c, int idx) -> bool {
+            if (board[r][c] != word[idx]) return false;
+            if (idx + 1 == len) return true;
+            char saved = board[r][c];
+            board[r][c] = '\0';
+            for (const auto& d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nr < m && nc >= 0 && nc < n && board[nr][nc] != '\0') {
+                    if (self(self, nr, nc, idx + 1)) {
+                        board[r][c] = saved;
+                        return true;
+                    }
+                }
+            }
+            board[r][c] = saved;
+            return false;
+        };
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (dfs(dfs, i, j, 0)) return true;
+            }
+        }
+        return false;
+    }
+};
+```
+**C++ 知识点：**
+- 原地将已访问格子改成 `'\0'`（不会与输入英文字母冲突）省去了额外的 `visited` 二维数组；即便匹配成功返回前也恢复原字符，保证不破坏调用方输入。
+- `static constexpr int dirs[4][2]` 在编译期确定四邻域偏移，避免循环中重复构造临时方向数组。
+
+### Python 代码
+```python
+class Solution:
+    def exist(self, board: list[list[str]], word: str) -> bool:
+        m, n = len(board), len(board[0])
+
+        def dfs(r: int, c: int, idx: int) -> bool:
+            if board[r][c] != word[idx]:
+                return False
+            if idx + 1 == len(word):
+                return True
+            saved = board[r][c]
+            board[r][c] = "#"
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < m and 0 <= nc < n and board[nr][nc] != "#":
+                    if dfs(nr, nc, idx + 1):
+                        board[r][c] = saved
+                        return True
+            board[r][c] = saved
+            return False
+
+        for i in range(m):
+            for j in range(n):
+                if dfs(i, j, 0):
+                    return True
+        return False
+```
+**Python 知识点：**
+- Python 字符本身是长度为 `1` 的字符串，可以用不在字母表内的 `"#"` 原地标记已访问状态并在回溯时还原。
+- 链式比较 `0 <= nr < m and 0 <= nc < n` 简洁地完成网格边界检查。
+
+## 分割回文串
+
+**题目描述：** 给定非空字符串 `s`，请将 `s` 分割成若干子串，使每个子串都是回文串，返回所有可能的分割方案。
+
+**示例：** `s = "aab"`，输出 `[["a", "a", "b"], ["aa", "b"]]`。
+
+**解题思路：**
+1. 先用二维动态规划预处理 `isPal[i][j]`，表示子串 `s[i..j]` 是否为回文，以便后续 `O(1)` 查询。
+2. 状态转移按左端点 `i` 从大到小、右端点 `j` 从 `i` 到 `n - 1` 填表：`s[i] == s[j]` 且长度不超过 `3` 或内部 `isPal[i + 1][j - 1]` 为真。
+3. 再从下标 `0` 开始回溯切分：每次枚举满足 `isPal[start][end]` 的右端点 `end`，加入切片后递归处理 `end + 1`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<vector<string>> partition(string s) {
+        int n = s.size();
+        vector<vector<bool>> isPal(n, vector<bool>(n, false));
+        for (int i = n - 1; i >= 0; --i) {
+            for (int j = i; j < n; ++j) {
+                isPal[i][j] = (s[i] == s[j]) && (j - i <= 2 || isPal[i + 1][j - 1]);
+            }
+        }
+        vector<vector<string>> ans;
+        vector<string> path;
+        auto dfs = [&](auto&& self, int start) -> void {
+            if (start == n) {
+                ans.push_back(path);
+                return;
+            }
+            for (int end = start; end < n; ++end) {
+                if (!isPal[start][end]) continue;
+                path.push_back(s.substr(start, end - start + 1));
+                self(self, end + 1);
+                path.pop_back();
+            }
+        };
+        dfs(dfs, 0);
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 预处理 `isPal` 需要先算 `i + 1`，因此外层循环按 `i` 倒序推进；条件 `j - i <= 2` 统一处理长度为 `1`、`2`、`3` 的基例，且短路避免越界访问。
+- `s.substr(start, end - start + 1)` 第二个参数是子串长度而非右下标，闭区间长度需要加 `1`。
+
+### Python 代码
+```python
+class Solution:
+    def partition(self, s: str) -> list[list[str]]:
+        n = len(s)
+        is_pal = [[False] * n for _ in range(n)]
+        for i in range(n - 1, -1, -1):
+            for j in range(i, n):
+                is_pal[i][j] = (s[i] == s[j]) and (j - i <= 2 or is_pal[i + 1][j - 1])
+
+        ans = []
+        path = []
+
+        def dfs(start: int) -> None:
+            if start == n:
+                ans.append(path.copy())
+                return
+            for end in range(start, n):
+                if is_pal[start][end]:
+                    path.append(s[start : end + 1])
+                    dfs(end + 1)
+                    path.pop()
+
+        dfs(0)
+        return ans
+```
+**Python 知识点：**
+- 二维布尔表必须用 `[[False] * n for _ in range(n)]` 生成独立行，不能写成 `[[False] * n] * n`。
+- 切片 `s[start : end + 1]` 右开区间不包含 `end + 1`，因此右边界需写 `end + 1`。
+
+## N 皇后
+
+**题目描述：** 在 `n × n` 的棋盘上放置 `n` 个皇后，使任意两个皇后不在同一行、同一列或同一斜线上。返回所有不同的棋盘方案，其中 `'Q'` 表示皇后、`'.'` 表示空位。
+
+**示例：** `n = 4`，输出 `[[".Q..", "...Q", "Q...", "..Q."], ["..Q.", "Q...", "...Q", ".Q.."]]`。
+
+**解题思路：**
+1. 按行递归，每行恰好放一个皇后，从而天然避免同行冲突。
+2. 用三个标记结构分别记录已被占用的列 `c`、主对角线 `r - c` 和副对角线 `r + c`。
+3. 在当前行尝试所有无冲突的列并记录列号；到达第 `n` 行时按每行皇后列号构造棋盘字符串。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<vector<string>> solveNQueens(int n) {
+        vector<vector<string>> ans;
+        vector<int> queens(n, -1);
+        vector<bool> col(n, false), diag1(2 * n - 1, false), diag2(2 * n - 1, false);
+        auto dfs = [&](auto&& self, int r) -> void {
+            if (r == n) {
+                vector<string> board(n, string(n, '.'));
+                for (int i = 0; i < n; ++i) board[i][queens[i]] = 'Q';
+                ans.push_back(std::move(board));
+                return;
+            }
+            for (int c = 0; c < n; ++c) {
+                int d1 = r - c + n - 1, d2 = r + c;
+                if (col[c] || diag1[d1] || diag2[d2]) continue;
+                col[c] = diag1[d1] = diag2[d2] = true;
+                queens[r] = c;
+                self(self, r + 1);
+                col[c] = diag1[d1] = diag2[d2] = false;
+            }
+        };
+        dfs(dfs, 0);
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 主对角线差值 `r - c` 的取值范围是 `[-(n - 1), n - 1]`，加上偏移 `n - 1` 后映射到非负下标 `[0, 2n - 2]`，可直接用 `vector<bool>` 做 `O(1)` 判重。
+- 构造好 `board` 后用 `ans.push_back(std::move(board))` 转移整组字符串，减少一次深度拷贝。
+
+### Python 代码
+```python
+class Solution:
+    def solveNQueens(self, n: int) -> list[list[str]]:
+        ans = []
+        queens = [-1] * n
+        cols = set()
+        diag1 = set()
+        diag2 = set()
+
+        def dfs(r: int) -> None:
+            if r == n:
+                ans.append(["." * c + "Q" + "." * (n - c - 1) for c in queens])
+                return
+            for c in range(n):
+                if c in cols or (r - c) in diag1 or (r + c) in diag2:
+                    continue
+                cols.add(c)
+                diag1.add(r - c)
+                diag2.add(r + c)
+                queens[r] = c
+                dfs(r + 1)
+                cols.remove(c)
+                diag1.remove(r - c)
+                diag2.remove(r + c)
+
+        dfs(0)
+        return ans
+```
+**Python 知识点：**
+- Python 集合可以直接存负数，因此 `diag1` 直接记录 `r - c` 即可，不必像数组下标那样加偏移。
+- 只有到达最后一行时才通过 `"." * c + "Q" + "." * (n - c - 1)` 构造棋盘字符串，中间层只维护整型数组 `queens`。
+
+## 搜索插入位置
+
+**题目描述：** 给定无重复元素的升序整数数组 `nums` 和目标值 `target`。若目标值存在于数组中，返回其下标；否则返回它按顺序插入后的下标，要求时间复杂度为 O(log n)。
+
+**示例：** `nums = [1, 3, 5, 6]`，`target = 2`，输出 `1`。
+
+**解题思路：**
+1. 问题等价于寻找第一个大于或等于 `target` 的元素下标。
+2. 维护闭区间 `[l, r]` 做二分查找：若 `nums[mid] < target`，说明插入位置在右侧，令 `l = mid + 1`；否则收缩右边界 `r = mid - 1`。
+3. 循环结束时 `l` 恰好落在首个大于等于 `target` 的位置（若全部元素都小于 `target`，则为 `n`）。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int searchInsert(vector<int>& nums, int target) {
+        int l = 0, r = static_cast<int>(nums.size()) - 1;
+        while (l <= r) {
+            int mid = l + (r - l) / 2;
+            if (nums[mid] < target) l = mid + 1;
+            else r = mid - 1;
+        }
+        return l;
+    }
+};
+```
+**C++ 知识点：**
+- `r` 使用有符号 `int` 并由 `static_cast<int>(nums.size()) - 1` 初始化，当数组为空或目标小于首元素时 `r` 允许减到 `-1` 并正常退出循环。
+- 用 `l + (r - l) / 2` 计算中点可避免 `l + r` 发生有符号整数溢出。
+
+### Python 代码
+```python
+class Solution:
+    def searchInsert(self, nums: list[int], target: int) -> int:
+        l, r = 0, len(nums) - 1
+        while l <= r:
+            mid = (l + r) // 2
+            if nums[mid] < target:
+                l = mid + 1
+            else:
+                r = mid - 1
+        return l
+```
+**Python 知识点：**
+- 闭区间写法下每次都会严格排除 `mid`，因此条件 `l <= r` 必然终止，退出时 `l == r + 1`。
+- Python 标准库 `bisect.bisect_left(nums, target)` 与这里的返回值完全一致。
+
+## 搜索二维矩阵
+
+**题目描述：** 给定 `m × n` 整数矩阵 `matrix`，满足每行从左到右非严格递增，且每行第一个数大于上一行最后一个数。请用 O(log(mn)) 时间判断 `target` 是否存在于矩阵中。
+
+**示例：** `matrix = [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]]`，`target = 3`，输出 `true`。
+
+**解题思路：**
+1. 按行优先顺序展开，整个矩阵等价于一个长度为 `m × n` 的有序一维序列。
+2. 在 `[0, m * n - 1]` 范围内做标准二分查找。
+3. 每次将一维中点 `mid` 还原为二维坐标 `(mid / n, mid % n)` 进行比较，找到返回 `true`，耗尽区间返回 `false`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    bool searchMatrix(vector<vector<int>>& matrix, int target) {
+        int m = matrix.size(), n = matrix[0].size();
+        int l = 0, r = m * n - 1;
+        while (l <= r) {
+            int mid = l + (r - l) / 2;
+            int val = matrix[mid / n][mid % n];
+            if (val == target) return true;
+            if (val < target) l = mid + 1;
+            else r = mid - 1;
+        }
+        return false;
+    }
+};
+```
+**C++ 知识点：**
+- 一维下标还原成二维行列时除以和模的都是列数 `n`，而不是行数 `m`。
+- 没有实际构造展平后的 `vector`，坐标映射只在 O(1) 时间内完成，额外空间为 O(1)。
+
+### Python 代码
+```python
+class Solution:
+    def searchMatrix(self, matrix: list[list[int]], target: int) -> bool:
+        m, n = len(matrix), len(matrix[0])
+        l, r = 0, m * n - 1
+        while l <= r:
+            mid = (l + r) // 2
+            val = matrix[mid // n][mid % n]
+            if val == target:
+                return True
+            if val < target:
+                l = mid + 1
+            else:
+                r = mid - 1
+        return False
+```
+**Python 知识点：**
+- `mid // n` 执行整数地板除取得行号；若误用单斜杠 `/` 会得到浮点数并导致下标类型错误。
+- 条件 `val < target` 与 `else` 均收窄区间，循环至多执行 `⌈log2(mn)⌉` 次。
+
+## 在排序数组中查找元素的第一个和最后一个位置
+
+**题目描述：** 给定非递减整数数组 `nums` 和目标值 `target`，返回目标值在数组中的起始和结束下标；如果数组中不包含目标值，返回 `[-1, -1]`。要求 O(log n) 时间复杂度。
+
+**示例：** `nums = [5, 7, 7, 8, 8, 10]`，`target = 8`，输出 `[3, 4]`。
+
+**解题思路：**
+1. 实现查找第一个 `>= x` 的下界函数 `lowerBound` 和第一个 `> x` 的上界函数 `upperBound`。
+2. 用 `lowerBound(target)` 找到左边界 `start`；若越界或 `nums[start] != target`，说明目标不存在，直接返回 `[-1, -1]`。
+3. 目标存在时，最后一个等于 `target` 的位置就是 `upperBound(target) - 1`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<int> searchRange(vector<int>& nums, int target) {
+        int n = nums.size();
+        auto lowerBound = [&](int x) {
+            int l = 0, r = n;
+            while (l < r) {
+                int mid = l + (r - l) / 2;
+                if (nums[mid] < x) l = mid + 1;
+                else r = mid;
+            }
+            return l;
+        };
+        auto upperBound = [&](int x) {
+            int l = 0, r = n;
+            while (l < r) {
+                int mid = l + (r - l) / 2;
+                if (nums[mid] <= x) l = mid + 1;
+                else r = mid;
+            }
+            return l;
+        };
+        int start = lowerBound(target);
+        if (start == n || nums[start] != target) {
+            return {-1, -1};
+        }
+        return {start, upperBound(target) - 1};
+    }
+};
+```
+**C++ 知识点：**
+- 单独写出 `upperBound`（条件 `<= x`）而不去查 `lowerBound(target + 1)`，可以避免 `target == INT_MAX` 时发生溢出。
+- 半开区间 `[l, r)` 以 `r = n` 起步，循环结束时 `l == r` 即为分界位置，同时兼容空数组输入。
+
+### Python 代码
+```python
+class Solution:
+    def searchRange(self, nums: list[int], target: int) -> list[int]:
+        def lower_bound(x: int) -> int:
+            l, r = 0, len(nums)
+            while l < r:
+                mid = (l + r) // 2
+                if nums[mid] < x:
+                    l = mid + 1
+                else:
+                    r = mid
+            return l
+
+        def upper_bound(x: int) -> int:
+            l, r = 0, len(nums)
+            while l < r:
+                mid = (l + r) // 2
+                if nums[mid] <= x:
+                    l = mid + 1
+                else:
+                    r = mid
+            return l
+
+        start = lower_bound(target)
+        if start == len(nums) or nums[start] != target:
+            return [-1, -1]
+        return [start, upper_bound(target) - 1]
+```
+**Python 知识点：**
+- 判断 `start == len(nums)` 必须放在 `nums[start] != target` 之前，利用 `or` 的短路求值防止空数组或全小于目标时下标越界。
+- 标准库 `bisect.bisect_left` 与 `bisect.bisect_right` 分别对应这里的 `lower_bound` 和 `upper_bound`。
+
+## 搜索旋转排序数组
+
+**题目描述：** 原本按严格升序排列且元素互不相同的整数数组 `nums` 在某个未知下标处进行了旋转（例如 `[4, 5, 6, 7, 0, 1, 2]`）。给定目标值 `target`，用 O(log n) 时间返回它在数组中的下标，不存在则返回 `-1`。
+
+**示例：** `nums = [4, 5, 6, 7, 0, 1, 2]`，`target = 0`，输出 `4`。
+
+**解题思路：**
+1. 取中点 `mid`，如果 `nums[mid] == target` 直接返回；否则左右两半区间中至少有一半是严格有序的。
+2. 若 `nums[l] <= nums[mid]`，说明左半 `[l, mid]` 有序：检查 `target` 是否落在 `[nums[l], nums[mid])` 内，是则向左收缩，否则向右查找。
+3. 反之右半 `[mid, r]` 有序：检查 `target` 是否落在 `(nums[mid], nums[r]]` 内，是则向右收缩，否则向左查找。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        int l = 0, r = static_cast<int>(nums.size()) - 1;
+        while (l <= r) {
+            int mid = l + (r - l) / 2;
+            if (nums[mid] == target) return mid;
+            if (nums[l] <= nums[mid]) {
+                if (nums[l] <= target && target < nums[mid]) r = mid - 1;
+                else l = mid + 1;
+            } else {
+                if (nums[mid] < target && target <= nums[r]) l = mid + 1;
+                else r = mid - 1;
+            }
+        }
+        return -1;
+    }
+};
+```
+**C++ 知识点：**
+- 判断左半有序必须用 `<=`（`nums[l] <= nums[mid]`），因为区间只剩两个元素时 `mid == l`，此时左半段虽只有一个元素但仍有序。
+- 比较值范围时必须依赖有序那一侧的两端，无序一侧可能跨越旋转断点，不能直接做范围判断。
+
+### Python 代码
+```python
+class Solution:
+    def search(self, nums: list[int], target: int) -> int:
+        l, r = 0, len(nums) - 1
+        while l <= r:
+            mid = (l + r) // 2
+            if nums[mid] == target:
+                return mid
+            if nums[l] <= nums[mid]:
+                if nums[l] <= target < nums[mid]:
+                    r = mid - 1
+                else:
+                    l = mid + 1
+            else:
+                if nums[mid] < target <= nums[r]:
+                    l = mid + 1
+                else:
+                    r = mid - 1
+        return -1
+```
+**Python 知识点：**
+- `nums[l] <= target < nums[mid]` 是 Python 链式比较，能直接表达目标落在半开有序区间内，注意左端带等号而右端不带（`mid` 已单独判断过）。
+- 当数组只有单调递增段未真正旋转时，`nums[l] <= nums[mid]` 始终成立，代码会自然退化为普通二分查找。
+
+## 寻找旋转排序数组中的最小值
+
+**题目描述：** 给定元素互不相同且经若干次旋转后的升序数组 `nums`，请用 O(log n) 时间找出并返回其中的最小元素。
+
+**示例：** `nums = [3, 4, 5, 1, 2]`，输出 `1`。
+
+**解题思路：**
+1. 旋转后的数组由两段递增序列拼接而成，且第一段的最小值也大于第二段的最大值（除非未旋转，整体有序）。
+2. 在区间 `[l, r]` 内比较中点 `nums[mid]` 与右端点 `nums[r]`：若 `nums[mid] > nums[r]`，说明 `mid` 在高处的左段，最小值一定在右侧，令 `l = mid + 1`。
+3. 否则 `mid` 位于包含最小值的右段（或未旋转的有序段），令 `r = mid` 保留 `mid` 作为候选，直到 `l == r`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int findMin(vector<int>& nums) {
+        int l = 0, r = static_cast<int>(nums.size()) - 1;
+        while (l < r) {
+            int mid = l + (r - l) / 2;
+            if (nums[mid] > nums[r]) l = mid + 1;
+            else r = mid;
+        }
+        return nums[l];
+    }
+};
+```
+**C++ 知识点：**
+- 循环条件用严格小于 `l < r`，并且分支中一侧设为 `r = mid`（而非 `mid - 1`），这样在 `mid` 恰好是最小值时不会跳过答案，且 `(l + (r - l) / 2)` 向下取整保证区间严格缩小。
+- 与右端点 `nums[r]` 比较能同时覆盖“正常旋转”与“未发生旋转（单调递增）”两种情况，而与 `nums[l]` 比较在未旋转时会判断失误。
+
+### Python 代码
+```python
+class Solution:
+    def findMin(self, nums: list[int]) -> int:
+        l, r = 0, len(nums) - 1
+        while l < r:
+            mid = (l + r) // 2
+            if nums[mid] > nums[r]:
+                l = mid + 1
+            else:
+                r = mid
+        return nums[l]
+```
+**Python 知识点：**
+- `(l + r) // 2` 在 `l < r` 时总是满足 `mid < r`，因此 `else: r = mid` 每次至少把右边界左移一格，不会陷入死循环。
+- 结束时 `l == r` 必然停在最小值位置，题目保证数组非空，可直接返回 `nums[l]`。
+
+## 寻找两个正序数组的中位数
+
+**题目描述：** 给定两个大小分别为 `m` 和 `n` 的升序整数数组 `nums1` 和 `nums2`，请找出并返回这两个数组合并后的中位数。要求时间复杂度为 O(log(min(m, n)))。
+
+**示例：** `nums1 = [1, 3]`，`nums2 = [2]`，输出 `2.0`。
+
+**解题思路：**
+1. 确保对较短数组做二分划分，令左半部分总共包含 `totalLeft = (m + n + 1) / 2` 个元素；确定 `nums1` 的切分点 `i` 后，`nums2` 的切分点 `j = totalLeft - i` 随之确定。
+2. 合法划分满足左半最大值不大于右半最小值，即 `nums1[i - 1] <= nums2[j]` 且 `nums2[j - 1] <= nums1[i]`（越界侧分别补正负无穷）。
+3. 若 `nums1[i - 1] > nums2[j]` 说明 `i` 偏大，缩小右边界；反之增大左边界。找到合法划分后按总长度奇偶返回中位数。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
+        if (nums1.size() > nums2.size()) {
+            return findMedianSortedArrays(nums2, nums1);
+        }
+        int m = nums1.size(), n = nums2.size();
+        int totalLeft = (m + n + 1) / 2;
+        int l = 0, r = m;
+        while (l <= r) {
+            int i = l + (r - l) / 2;
+            int j = totalLeft - i;
+            int aLeft = i == 0 ? INT_MIN : nums1[i - 1];
+            int aRight = i == m ? INT_MAX : nums1[i];
+            int bLeft = j == 0 ? INT_MIN : nums2[j - 1];
+            int bRight = j == n ? INT_MAX : nums2[j];
+            if (aLeft <= bRight && bLeft <= aRight) {
+                if ((m + n) % 2 == 1) return max(aLeft, bLeft);
+                return (max(aLeft, bLeft) + min(aRight, bRight)) / 2.0;
+            }
+            if (aLeft > bRight) r = i - 1;
+            else l = i + 1;
+        }
+        return 0.0;
+    }
+};
+```
+**C++ 知识点：**
+- 递归调换参数保证 `m <= n`，从而使任何 `i ∈ [0, m]` 算出的 `j = totalLeft - i` 都必然落在 `[0, n]` 范围内，省去额外越界保护。
+- 偶数长度下除以 `2.0` 而非 `2`，强制执行浮点除法避免丢失小数部分。
+
+### Python 代码
+```python
+class Solution:
+    def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
+        if len(nums1) > len(nums2):
+            nums1, nums2 = nums2, nums1
+        m, n = len(nums1), len(nums2)
+        total_left = (m + n + 1) // 2
+        l, r = 0, m
+        while l <= r:
+            i = (l + r) // 2
+            j = total_left - i
+            a_left = float("-inf") if i == 0 else nums1[i - 1]
+            a_right = float("inf") if i == m else nums1[i]
+            b_left = float("-inf") if j == 0 else nums2[j - 1]
+            b_right = float("inf") if j == n else nums2[j]
+            if a_left <= b_right and b_left <= a_right:
+                if (m + n) % 2 == 1:
+                    return float(max(a_left, b_left))
+                return (max(a_left, b_left) + min(a_right, b_right)) / 2.0
+            if a_left > b_right:
+                r = i - 1
+            else:
+                l = i + 1
+        return 0.0
+```
+**Python 知识点：**
+- `float("-inf")` 和 `float("inf")` 作为切分点落在数组两端时的哨兵值，能够统一处理空数组与极值边界。
+- 奇数长度分支显式返回 `float(...)`，与函数注解 `-> float` 保持类型一致。
+
+## 有效的括号
+
+**题目描述：** 给定仅包含 `'('`、`')'`、`'{'`、`'}'`、`'['`、`']'` 的字符串 `s`，判断括号序列是否有效。有效字符串要求每个左括号都按相同类型、正确嵌套顺序与右括号闭合。
+
+**示例：** `s = "()[]{}"` 输出 `true`；`s = "([)]"` 输出 `false`。
+
+**解题思路：**
+1. 奇数长度字符串不可能成对闭合，可先直接返回 `false`。
+2. 遇到左括号时，将期望匹配的右括号压入栈中；遇到右括号时，检查栈非空且栈顶恰好等于该右括号。
+3. 扫描结束后，若栈为空说明全部括号正确配对，否则存在未闭合的左括号。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    bool isValid(string s) {
+        if (s.size() % 2 == 1) return false;
+        stack<char> st;
+        for (char c : s) {
+            if (c == '(') st.push(')');
+            else if (c == '[') st.push(']');
+            else if (c == '{') st.push('}');
+            else {
+                if (st.empty() || st.top() != c) return false;
+                st.pop();
+            }
+        }
+        return st.empty();
+    }
+};
+```
+**C++ 知识点：**
+- 遇到左括号时直接压入对应的右括号，出栈校验只需做一次 `st.top() != c` 比较，不必再用哈希表查配对。
+- 调用 `st.top()` 和 `st.pop()` 前必须先判断 `!st.empty()`，空栈访问在 C++ 中属于未定义行为。
+
+### Python 代码
+```python
+class Solution:
+    def isValid(self, s: str) -> bool:
+        if len(s) % 2 == 1:
+            return False
+        pairs = {"(": ")", "[": "]", "{": "}"}
+        st = []
+        for ch in s:
+            if ch in pairs:
+                st.append(pairs[ch])
+            elif not st or st.pop() != ch:
+                return False
+        return not st
+```
+**Python 知识点：**
+- 字典 `pairs` 将左括号映射到右括号，`ch in pairs` 检查是否为左括号后直接把期待的右括号入栈。
+- Python 列表的 `st.pop()` 会返回并移除末尾元素，因此能和判空条件 `not st` 合并在同一个 `elif` 中。
+
+## 最小栈
+
+**题目描述：** 设计一个支持 `push`、`pop`、`top` 和在常数时间内检索最小元素 `getMin` 的栈数据结构。题目保证 `pop`、`top`、`getMin` 只在非空栈上调用。
+
+**示例：** 依次 `push(-2)`、`push(0)`、`push(-3)`、`getMin()` 返回 `-3`，执行 `pop()` 后 `top()` 为 `0`、`getMin()` 为 `-2`。
+
+**解题思路：**
+1. 维护主栈 `st` 存所有元素，同时维护同步辅助栈 `minSt`，其中每个位置保存当时主栈内所有元素的最小值。
+2. `push(val)` 时，主栈压入 `val`，辅助栈压入 `val` 与原辅助栈顶的较小值。
+3. `pop()` 时两栈同步弹出；`top()` 读主栈顶，`getMin()` 读辅助栈顶，所有操作均为 O(1)。
+
+### C++ 代码
+```cpp
+class MinStack {
+    stack<int> st;
+    stack<int> minSt;
+public:
+    MinStack() = default;
+
+    void push(int val) {
+        st.push(val);
+        minSt.push(minSt.empty() ? val : min(val, minSt.top()));
+    }
+
+    void pop() {
+        st.pop();
+        minSt.pop();
+    }
+
+    int top() {
+        return st.top();
+    }
+
+    int getMin() {
+        return minSt.top();
+    }
+};
+```
+**C++ 知识点：**
+- 辅助栈与主栈高度始终相等，相比在 `minSt` 中只压入严格变小的值，同步入栈弹出省去了重复值的计数逻辑。
+- 使用 `minSt.empty() ? val : min(val, minSt.top())` 无需依赖 `INT_MAX` 哨兵，也不会引入多余元素。
+
+### Python 代码
+```python
+class MinStack:
+    def __init__(self) -> None:
+        self.st: list[int] = []
+        self.min_st: list[int] = []
+
+    def push(self, val: int) -> None:
+        self.st.append(val)
+        cur_min = val if not self.min_st else min(val, self.min_st[-1])
+        self.min_st.append(cur_min)
+
+    def pop(self) -> None:
+        self.st.pop()
+        self.min_st.pop()
+
+    def top(self) -> int:
+        return self.st[-1]
+
+    def getMin(self) -> int:
+        return self.min_st[-1]
+```
+**Python 知识点：**
+- 两个列表实例属性都在 `__init__` 中初始化，避免把可变列表写成类属性导致多个 `MinStack` 实例共享数据。
+- `self.st[-1]` 与 `self.min_st[-1]` 以 O(1) 读取栈顶，不会像 `pop()` 那样移除元素。
+
+## 字符串解码
+
+**题目描述：** 给定编码字符串 `s`，编码规则为 `k[encoded_string]`，表示方括号内的字符串需要重复 `k` 次（保证括号与数字格式合法，支持多层嵌套）。请返回解码后的字符串。
+
+**示例：** `s = "3[a2[c]]"`，输出 `"accaccacc"`。
+
+**解题思路：**
+1. 用栈保存每一层进入 `'['` 之前已经攒好的前缀字符串和该括号前的重复次数。
+2. 扫描时遇到数字累加进 `num`，遇到字母追加到当前层字符串 `cur`；遇到 `'['` 就把 `(cur, num)` 压栈并重置二者。
+3. 遇到 `']'` 时弹出栈顶的 `(prev, repeat)`，令 `cur = prev + cur * repeat` 接回上一层。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    string decodeString(string s) {
+        stack<pair<string, int>> st;
+        string cur;
+        int num = 0;
+        for (char c : s) {
+            if (isdigit(static_cast<unsigned char>(c))) {
+                num = num * 10 + (c - '0');
+            } else if (c == '[') {
+                st.emplace(std::move(cur), num);
+                cur.clear();
+                num = 0;
+            } else if (c == ']') {
+                auto [prev, repeat] = std::move(st.top());
+                st.pop();
+                for (int i = 0; i < repeat; ++i) prev += cur;
+                cur = std::move(prev);
+            } else {
+                cur.push_back(c);
+            }
+        }
+        return cur;
+    }
+};
+```
+**C++ 知识点：**
+- `isdigit(static_cast<unsigned char>(c))` 先转成 `unsigned char` 再传入 `<cctype>` 函数，避免负值 `char` 触发未定义行为。
+- 压栈与出栈时配合 `std::move` 转移 `string` 缓冲区，减少多层嵌套时的重复字符串拷贝；被移动后的 `cur` 随即通过 `cur.clear()` 重置。
+
+### Python 代码
+```python
+class Solution:
+    def decodeString(self, s: str) -> str:
+        st: list[tuple[str, int]] = []
+        cur: list[str] = []
+        num = 0
+        for ch in s:
+            if ch.isdigit():
+                num = num * 10 + int(ch)
+            elif ch == "[":
+                st.append(("".join(cur), num))
+                cur.clear()
+                num = 0
+            elif ch == "]":
+                prev, repeat = st.pop()
+                cur = [prev + "".join(cur) * repeat]
+            else:
+                cur.append(ch)
+        return "".join(cur)
+```
+**Python 知识点：**
+- Python 支持字符串乘法 `"".join(cur) * repeat` 直接完成重复拼接，代码简洁且由底层一次分配内存。
+- 当前层字符收集在列表 `cur` 中，遇到 `'['` 时才调用 `"".join(cur)` 定型入栈，避免逐字符 `+=` 产生多余中间字符串。
+
+## 每日温度
+
+**题目描述：** 给定每日气温数组 `temperatures`，返回一个等长数组 `answer`，其中 `answer[i]` 表示第 `i` 天之后需要等几天才会遇到更高温度；若之后不再升高，对应位置填 `0`。
+
+**示例：** `temperatures = [73, 74, 75, 71, 69, 72, 76, 73]`，输出 `[1, 1, 4, 2, 1, 1, 0, 0]`。
+
+**解题思路：**
+1. 用单调栈保存尚未找到更高温度的天数下标，保持栈内下标对应的气温从栈底到栈顶非严格递减。
+2. 遍历到第 `i` 天时，只要当前温度严格大于栈顶下标对应温度，就弹出栈顶 `idx` 并填好 `answer[idx] = i - idx`。
+3. 将 `i` 入栈继续等待；遍历结束时留在栈里的下标默认值为 `0`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<int> dailyTemperatures(vector<int>& temperatures) {
+        int n = temperatures.size();
+        vector<int> ans(n, 0);
+        stack<int> st;
+        for (int i = 0; i < n; ++i) {
+            while (!st.empty() && temperatures[i] > temperatures[st.top()]) {
+                int idx = st.top();
+                st.pop();
+                ans[idx] = i - idx;
+            }
+            st.push(i);
+        }
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 栈内存储的是下标 `i` 而非气温值，出栈时才能直接用 `i - idx` 计算天数差并写入 `ans[idx]`。
+- 条件写成严格大于 `>`，气温相等的日子会继续留在栈里，不会误把相同温度当成升温。
+
+### Python 代码
+```python
+class Solution:
+    def dailyTemperatures(self, temperatures: list[int]) -> list[int]:
+        ans = [0] * len(temperatures)
+        st = []
+        for i, t in enumerate(temperatures):
+            while st and t > temperatures[st[-1]]:
+                idx = st.pop()
+                ans[idx] = i - idx
+            st.append(i)
+        return ans
+```
+**Python 知识点：**
+- 初始化 `ans = [0] * len(temperatures)` 后，没有等到更高温度的天数自动保留 `0`，无需二次清栈。
+- 每个下标最多入栈一次、出栈一次，虽然有嵌套 `while` 循环，整体时间复杂度仍为 O(n)。
+
+## 柱状图中最大的矩形
+
+**题目描述：** 给定非负整数数组 `heights`，表示柱状图中每个宽度为 `1` 的相邻柱子高度。请计算并返回柱状图中能够勾勒出的最大矩形面积。
+
+**示例：** `heights = [2, 1, 5, 6, 2, 3]`，输出 `10`（由高度 `5` 和 `6` 的两根柱子组成，宽 `2`、高 `5`）。
+
+**解题思路：**
+1. 枚举每根柱子作为矩形高度时，矩形向左最多延伸到左侧第一个更矮柱子之后，向右最多延伸到右侧第一个更矮柱子之前。
+2. 维护一个柱高单调递增的下标栈：遇到比栈顶矮的柱子 `i` 时，说明 `i` 就是栈顶柱子右侧第一个更矮位置，可以立即出栈结算面积。
+3. 弹出后新的栈顶（若栈空则为 `-1`）就是左侧第一个更矮位置，宽度为 `i - left - 1`；末尾补一个虚拟高度 `0` 促使所有剩余柱子全部结算。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int largestRectangleArea(vector<int>& heights) {
+        int n = heights.size();
+        stack<int> st;
+        int ans = 0;
+        for (int i = 0; i <= n; ++i) {
+            int curH = i == n ? 0 : heights[i];
+            while (!st.empty() && curH < heights[st.top()]) {
+                int h = heights[st.top()];
+                st.pop();
+                int left = st.empty() ? -1 : st.top();
+                ans = max(ans, h * (i - left - 1));
+            }
+            st.push(i);
+        }
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 循环走到 `i == n` 时直接把 `curH` 视作 `0` 哨兵，既能清空栈内所有待结算柱子，又不需要通过 `heights.push_back(0)` 修改调用方传入的数组。
+- 弹出高度 `h` 之后再读新的 `st.top()`，得到的才是 `h` 左侧第一个严格更矮（或等高边界之外）的柱子位置；当栈空时 `left = -1`，宽度恰好是 `i`。
+
+### Python 代码
+```python
+class Solution:
+    def largestRectangleArea(self, heights: list[int]) -> int:
+        st = []
+        ans = 0
+        n = len(heights)
+        for i in range(n + 1):
+            cur_h = 0 if i == n else heights[i]
+            while st and cur_h < heights[st[-1]]:
+                h = heights[st.pop()]
+                left = st[-1] if st else -1
+                ans = max(ans, h * (i - left - 1))
+            st.append(i)
+        return ans
+```
+**Python 知识点：**
+- 同样在 `i == n` 时用虚拟高度 `0` 触发收尾结算，既避免修改原列表 `heights`，又把所有矩形面积计算统一在同一个循环中。
+- `st.pop()` 返回被弹出柱子的下标后，再用 `st[-1] if st else -1` 确定左边界，顺序不能颠倒。
+
+## 数组中的第 K 个最大元素
+
+**题目描述：** 给定整数数组 `nums` 和整数 `k`，返回数组排序后第 `k` 大的元素（按从大到小计数，相同的重复元素分别占用名次）。要求平均时间复杂度为 O(n)。
+
+**示例：** `nums = [3, 2, 1, 5, 6, 4]`，`k = 2`，输出 `5`。
+
+**解题思路：**
+1. 第 `k` 大等价于升序排列后下标为 `target = n - k` 的元素。
+2. 采用随机主元的三路快速选择：每轮从 `[l, r]` 随机选一个枢轴值，将区间原地划分为小于、等于、大于枢轴的三段 `[l, lt - 1]`、`[lt, gt]`、`[gt + 1, r]`。
+3. 若 `target` 落在 `[lt, gt]` 之间直接返回；否则只进入包含 `target` 的左侧或右侧区间继续划分。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int findKthLargest(vector<int>& nums, int k) {
+        mt19937 rng(42);
+        int n = nums.size();
+        int target = n - k;
+        int l = 0, r = n - 1;
+        while (l <= r) {
+            int pivot = nums[uniform_int_distribution<int>(l, r)(rng)];
+            int lt = l, gt = r, i = l;
+            while (i <= gt) {
+                if (nums[i] < pivot) swap(nums[lt++], nums[i++]);
+                else if (nums[i] > pivot) swap(nums[i], nums[gt--]);
+                else ++i;
+            }
+            if (target < lt) r = lt - 1;
+            else if (target > gt) l = gt + 1;
+            else return nums[target];
+        }
+        return -1;
+    }
+};
+```
+**C++ 知识点：**
+- 三路划分把等于 `pivot` 的重复元素聚在中间区间 `[lt, gt]` 并一次性跳过，配合随机主元，能避免在大量重复元素或已排序输入上退化成 O(n²)。
+- 与 `nums[gt--]` 交换后不递增 `i`，因为从右端换回来的元素还没有检查过大小。
+
+### Python 代码
+```python
+class Solution:
+    def findKthLargest(self, nums: list[int], k: int) -> int:
+        target = len(nums) - k
+        l, r = 0, len(nums) - 1
+        while l <= r:
+            pivot = nums[random.randint(l, r)]
+            lt, gt, i = l, r, l
+            while i <= gt:
+                if nums[i] < pivot:
+                    nums[lt], nums[i] = nums[i], nums[lt]
+                    lt += 1
+                    i += 1
+                elif nums[i] > pivot:
+                    nums[i], nums[gt] = nums[gt], nums[i]
+                    gt -= 1
+                else:
+                    i += 1
+            if target < lt:
+                r = lt - 1
+            elif target > gt:
+                l = gt + 1
+            else:
+                return nums[target]
+        return -1
+```
+**Python 知识点：**
+- `random.randint(l, r)` 包含两端点 `l` 和 `r`，在独立运行脚本时需提前 `import random`。
+- 用迭代修改区间 `[l, r]` 代替递归快速选择，避免深层输入触发 Python 递归栈深度限制，额外空间严格为 O(1)。
+
+## 前 K 个高频元素
+
+**题目描述：** 给定非空整数数组 `nums` 和整数 `k`，请返回其中出现频率前 `k` 高的元素；返回结果顺序不限，要求时间复杂度优于 O(n log n)。
+
+**示例：** `nums = [1, 1, 1, 2, 2, 3]`，`k = 2`，输出 `[1, 2]`。
+
+**解题思路：**
+1. 用哈希表统计每个数值的出现频次；单个数值的出现次数不可能超过数组长度 `n`。
+2. 构造长度为 `n + 1` 的频次桶 `buckets`，把出现 `cnt` 次的数值放入 `buckets[cnt]`。
+3. 从最高频次 `n` 向下扫描各桶，依次收集元素直到集齐 `k` 个即可。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<int> topKFrequent(vector<int>& nums, int k) {
+        int n = nums.size();
+        unordered_map<int, int> freq;
+        for (int x : nums) ++freq[x];
+        vector<vector<int>> buckets(n + 1);
+        for (const auto& [val, cnt] : freq) {
+            buckets[cnt].push_back(val);
+        }
+        vector<int> ans;
+        ans.reserve(k);
+        for (int c = n; c >= 1 && static_cast<int>(ans.size()) < k; --c) {
+            for (int val : buckets[c]) {
+                ans.push_back(val);
+                if (static_cast<int>(ans.size()) == k) break;
+            }
+        }
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 桶排序做法避开了排序或堆维护的 O(n log k) 开销，统计、分桶与倒序收集全部在 O(n) 时间内完成。
+- 遍历哈希表时用 `const auto& [val, cnt]` 结构化绑定直接解包键值对，避免复制表项。
+
+### Python 代码
+```python
+class Solution:
+    def topKFrequent(self, nums: list[int], k: int) -> list[int]:
+        freq = Counter(nums)
+        buckets: list[list[int]] = [[] for _ in range(len(nums) + 1)]
+        for val, cnt in freq.items():
+            buckets[cnt].append(val)
+        ans = []
+        for c in range(len(nums), 0, -1):
+            for val in buckets[c]:
+                ans.append(val)
+                if len(ans) == k:
+                    return ans
+        return ans
+```
+**Python 知识点：**
+- `collections.Counter(nums)` 一次统计完频次；如果使用小根堆写法，也可以直接调用 `heapq.nlargest` 或维护大小为 `k` 的堆。
+- 初始化桶列表必须用列表推导式 `[[] for _ in range(...)]`，确保每个频次对应独立的列表对象。
+
+## 数据流的中位数
+
+**题目描述：** 设计支持动态添加整数并随时查询当前所有元素中位数的数据结构 `MedianFinder`：包含 `addNum(num)` 和 `findMedian()` 两个操作。总数为偶数时中位数取中间两数的平均值。
+
+**示例：** 依次 `addNum(1)`、`addNum(2)` 时 `findMedian()` 返回 `1.5`；再 `addNum(3)` 后返回 `2.0`。
+
+**解题思路：**
+1. 用对顶堆把数据分成左右两半：大顶堆 `maxHeap` 存较小的一半，小顶堆 `minHeap` 存较大的一半。
+2. 始终维护两条不变式：`maxHeap` 中所有元素不大于 `minHeap` 中所有元素，且 `maxHeap` 大小等于 `minHeap` 大小或恰好比它多 `1`。
+3. 插入新数时按与 `maxHeap` 堆顶的大小决定归属，若两侧元素数量失衡就向另一侧迁移一个堆顶；查询中位数直接取堆顶，耗时 O(1)。
+
+### C++ 代码
+```cpp
+class MedianFinder {
+    priority_queue<int> maxHeap;
+    priority_queue<int, vector<int>, greater<int>> minHeap;
+public:
+    MedianFinder() = default;
+
+    void addNum(int num) {
+        if (maxHeap.empty() || num <= maxHeap.top()) {
+            maxHeap.push(num);
+            if (maxHeap.size() > minHeap.size() + 1) {
+                minHeap.push(maxHeap.top());
+                maxHeap.pop();
+            }
+        } else {
+            minHeap.push(num);
+            if (minHeap.size() > maxHeap.size()) {
+                maxHeap.push(minHeap.top());
+                minHeap.pop();
+            }
+        }
+    }
+
+    double findMedian() {
+        if (maxHeap.size() > minHeap.size()) return maxHeap.top();
+        return (maxHeap.top() + minHeap.top()) / 2.0;
+    }
+};
+```
+**C++ 知识点：**
+- `priority_queue<int>` 默认是最大堆，而最小堆需要显式传入容器和比较器 `priority_queue<int, vector<int>, greater<int>>`。
+- 两个 `size()` 均为无符号 `size_t`，平衡判定写 `maxHeap.size() > minHeap.size() + 1` 而非做减法 `maxHeap.size() - minHeap.size() > 1`，防止无符号下溢。
+
+### Python 代码
+```python
+class MedianFinder:
+    def __init__(self) -> None:
+        self.max_heap: list[int] = []
+        self.min_heap: list[int] = []
+
+    def addNum(self, num: int) -> None:
+        if not self.max_heap or num <= -self.max_heap[0]:
+            heapq.heappush(self.max_heap, -num)
+            if len(self.max_heap) > len(self.min_heap) + 1:
+                heapq.heappush(self.min_heap, -heapq.heappop(self.max_heap))
+        else:
+            heapq.heappush(self.min_heap, num)
+            if len(self.min_heap) > len(self.max_heap):
+                heapq.heappush(self.max_heap, -heapq.heappop(self.min_heap))
+
+    def findMedian(self) -> float:
+        if len(self.max_heap) > len(self.min_heap):
+            return float(-self.max_heap[0])
+        return (-self.max_heap[0] + self.min_heap[0]) / 2.0
+```
+**Python 知识点：**
+- `heapq` 只提供小根堆，因此存入 `max_heap` 的值统一取负号；读取或弹出时再取负还原原值。
+- 当元素总数为奇数时，`max_heap` 总是多存一个元素，堆顶 `-self.max_heap[0]` 即为中位数。
+
+## 买卖股票的最佳时机
+
+**题目描述：** 给定每日股票价格数组 `prices`，最多只允许完成一次买入和一次卖出，且卖出必须在买入之后。请返回能获得的最大利润；若无法盈利则返回 `0`。
+
+**示例：** `prices = [7, 1, 5, 3, 6, 4]`，输出 `5`（第 2 天价格 `1` 买入，第 5 天价格 `6` 卖出）。
+
+**解题思路：**
+1. 遍历每一天的价格，实时维护截至前一天为止出现过的最低买入价 `minPrice`。
+2. 假设在第 `i` 天卖出，能取得的最大利润是 `prices[i] - minPrice`，用它更新全局最大利润。
+3. 一次扫描即可完成，时间和空间复杂度分别为 O(n) 和 O(1)。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int maxProfit(vector<int>& prices) {
+        int minPrice = prices[0];
+        int best = 0;
+        for (int p : prices) {
+            minPrice = min(minPrice, p);
+            best = max(best, p - minPrice);
+        }
+        return best;
+    }
+};
+```
+**C++ 知识点：**
+- 用 `prices[0]` 初始化 `minPrice`（题目保证数组非空），比依赖 `INT_MAX` 更直接；遍历时即使同一天先更新 `minPrice` 再算 `p - minPrice`，利润为 `0` 也不会大于已有最优值。
+- 利润初值设为 `0`，当价格全程单调下降时自然返回 `0`（不交易）。
+
+### Python 代码
+```python
+class Solution:
+    def maxProfit(self, prices: list[int]) -> int:
+        min_price = prices[0]
+        best = 0
+        for p in prices:
+            if p < min_price:
+                min_price = p
+            elif p - min_price > best:
+                best = p - min_price
+        return best
+```
+**Python 知识点：**
+- 用直接比较和分支赋值代替每步调用 `min`/`max`，在大规模输入上减少函数调用开销。
+- 与 C++ 相同，遇到更低价格只需更新 `min_price`，无需再检查当日利润是否更大。
+
+## 跳跃游戏
+
+**题目描述：** 给定非负整数数组 `nums`，初始位于下标 `0`，`nums[i]` 表示你在位置 `i` 最多可以向右跳跃的步数。请判断是否能够到达最后一个下标。
+
+**示例：** `nums = [2, 3, 1, 1, 4]` 输出 `true`；`nums = [3, 2, 1, 0, 4]` 输出 `false`。
+
+**解题思路：**
+1. 维护当前能到达的最远下标 `reach`，初始为 `0`。
+2. 从左到右遍历每个下标 `i`：若 `i > reach`，说明已经无法走到当前位置，直接返回 `false`。
+3. 否则更新 `reach = max(reach, i + nums[i])`；顺利遍历完所有位置即说明可达终点。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    bool canJump(vector<int>& nums) {
+        int n = nums.size();
+        int reach = 0;
+        for (int i = 0; i < n; ++i) {
+            if (i > reach) return false;
+            reach = max(reach, i + nums[i]);
+            if (reach >= n - 1) return true;
+        }
+        return true;
+    }
+};
+```
+**C++ 知识点：**
+- 循环内加上 `reach >= n - 1` 即可提前返回，不必等到数组末尾才结束遍历。
+- 贪心只记录最远可达边界而非每个位置是否可达，空间复杂度降到 O(1)。
+
+### Python 代码
+```python
+class Solution:
+    def canJump(self, nums: list[int]) -> bool:
+        reach = 0
+        last = len(nums) - 1
+        for i, step in enumerate(nums):
+            if i > reach:
+                return False
+            reach = max(reach, i + step)
+            if reach >= last:
+                return True
+        return True
+```
+**Python 知识点：**
+- `enumerate(nums)` 同时取得位置 `i` 和步长 `step`，写法紧凑且避免二次索引。
+- 单元素数组时 `last == 0`、`reach == 0`，第一轮即满足 `reach >= last` 并返回 `True`。
+
+## 跳跃游戏 II
+
+**题目描述：** 给定非负整数数组 `nums`，初始位于下标 `0`，`nums[i]` 为在位置 `i` 的最大跳跃步数，题目保证一定能到达最后一个下标。请返回到达最后一个下标所需的最少跳跃次数。
+
+**示例：** `nums = [2, 3, 1, 1, 4]`，输出 `2`（先跳 `1` 步到下标 `1`，再跳 `3` 步到达终点）。
+
+**解题思路：**
+1. 把每一跳能覆盖到的最远边界记为 `curEnd`，并在扫描当前区间时同步记录下一步能到达的最远位置 `farthest`。
+2. 遍历下标从 `0` 到 `n - 2`（不访问最后一个位置，避免到达终点后再多计一跳）。
+3. 每当扫描到 `curEnd` 时，必须跳出新的一步：将跳跃次数加一，并把 `curEnd` 更新为 `farthest`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int jump(vector<int>& nums) {
+        int n = nums.size();
+        int steps = 0, curEnd = 0, farthest = 0;
+        for (int i = 0; i < n - 1; ++i) {
+            farthest = max(farthest, i + nums[i]);
+            if (i == curEnd) {
+                ++steps;
+                curEnd = farthest;
+            }
+        }
+        return steps;
+    }
+};
+```
+**C++ 知识点：**
+- 循环条件只走到 `i < n - 1` 是关键细节：若走到 `n - 1` 且终点刚好是上一跳的边界 `curEnd`，会错误多加一步。
+- 在数组长度为 `1` 时循环零次执行，直接返回 `0` 步，符合起点即终点的场景。
+
+### Python 代码
+```python
+class Solution:
+    def jump(self, nums: list[int]) -> int:
+        steps = 0
+        cur_end = 0
+        farthest = 0
+        for i in range(len(nums) - 1):
+            farthest = max(farthest, i + nums[i])
+            if i == cur_end:
+                steps += 1
+                cur_end = farthest
+        return steps
+```
+**Python 知识点：**
+- `range(len(nums) - 1)` 自动在 `len(nums) == 1` 时为空范围，无需额外特判单元素输入。
+- 这种按层推进边界的贪心等价于隐式 BFS 求最短路径，但不需要队列和访问数组。
+
+## 划分字母区间
+
+**题目描述：** 给定仅包含小写英文字母的字符串 `s`，请将它尽可能多地划分为若干连续片段，使得同一个字母最多只出现在一个片段中。按顺序返回每个片段的长度列表。
+
+**示例：** `s = "ababcbacadefegdehijhklij"`，输出 `[9, 7, 8]`。
+
+**解题思路：**
+1. 先遍历一遍字符串，记录每个字母最后一次出现的下标 `last[c]`。
+2. 再次从左向右扫描，用 `end` 维护当前片段内所有已出现字母最远的结束位置。
+3. 当当前下标 `i` 恰好等于 `end` 时，说明当前片段中所有字母在后面都不再出现，可以立即切分并记录长度 `end - start + 1`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<int> partitionLabels(string s) {
+        array<int, 26> last{};
+        int n = s.size();
+        for (int i = 0; i < n; ++i) {
+            last[s[i] - 'a'] = i;
+        }
+        vector<int> ans;
+        int start = 0, end = 0;
+        for (int i = 0; i < n; ++i) {
+            end = max(end, last[s[i] - 'a']);
+            if (i == end) {
+                ans.push_back(end - start + 1);
+                start = i + 1;
+            }
+        }
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 使用定长数组 `array<int, 26>` 记录末次下标，访问是直接寻址且空间固定为 26 个整数。
+- `i == end` 时片段恰好闭合，随后更新 `start = i + 1` 作为下一个片段的起点。
+
+### Python 代码
+```python
+class Solution:
+    def partitionLabels(self, s: str) -> list[int]:
+        last = {ch: i for i, ch in enumerate(s)}
+        ans = []
+        start = end = 0
+        for i, ch in enumerate(s):
+            end = max(end, last[ch])
+            if i == end:
+                ans.append(end - start + 1)
+                start = i + 1
+        return ans
+```
+**Python 知识点：**
+- 字典推导式 `{ch: i for i, ch in enumerate(s)}` 会按顺序覆盖重复键，最终自动保留每个字符的最后一次下标。
+- 第二趟扫描无需切片字符串，只靠整型指针 `start` 和 `end` 计算片段长度。
+
+## 爬楼梯
+
+**题目描述：** 假设正在爬楼梯，需要 `n` 阶才能到达楼顶。每次可以爬 `1` 或 `2` 个台阶，返回有多少种不同的方法爬到楼顶。
+
+**示例：** `n = 3`，输出 `3`（`1+1+1`、`1+2`、`2+1`）。
+
+**解题思路：**
+1. 到达第 `i` 阶的最后一步只能来自第 `i - 1` 阶（爬 1 阶）或第 `i - 2` 阶（爬 2 阶），因此状态转移为 `dp[i] = dp[i - 1] + dp[i - 2]`。
+2. 边界条件为 `dp[0] = 1`、`dp[1] = 1`。
+3. 当前状态只依赖前两项，只需用两个滚动变量迭代即可将空间降为 O(1)。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int climbStairs(int n) {
+        int prev2 = 1, prev1 = 1;
+        for (int i = 2; i <= n; ++i) {
+            int cur = prev1 + prev2;
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+};
+```
+**C++ 知识点：**
+- `prev2`、`prev1` 初值都设为 `1`，在 `n = 1` 时循环零次执行并正确返回 `1`。
+- 滚动变量让额外空间保持 O(1)，避免分配长度为 `n + 1` 的 `vector`。
+
+### Python 代码
+```python
+class Solution:
+    def climbStairs(self, n: int) -> int:
+        prev2, prev1 = 1, 1
+        for _ in range(2, n + 1):
+            prev2, prev1 = prev1, prev1 + prev2
+        return prev1
+```
+**Python 知识点：**
+- 多目标赋值 `prev2, prev1 = prev1, prev1 + prev2` 先求出右侧两个旧值再同步写入，省去临时变量 `cur`。
+- Python 整数没有定长溢出限制，即使 `n` 较大也能精确输出方法总数。
+
+## 杨辉三角
+
+**题目描述：** 给定正整数 `numRows`，生成杨辉三角的前 `numRows` 行。在杨辉三角中，每行首尾元素均为 `1`，其余每个元素等于上一行左右两个相邻元素之和。
+
+**示例：** `numRows = 5`，输出 `[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]`。
+
+**解题思路：**
+1. 第 `i` 行（从 `0` 开始计数）共有 `i + 1` 个元素，先全部初始化为 `1`。
+2. 对内部列下标 `j` 从 `1` 到 `i - 1`，令 `row[j] = ans[i - 1][j - 1] + ans[i - 1][j]`。
+3. 逐行计算并追加到结果中；第 `0` 行和第 `1` 行的内部循环自动跳过。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    vector<vector<int>> generate(int numRows) {
+        vector<vector<int>> ans(numRows);
+        for (int i = 0; i < numRows; ++i) {
+            ans[i].assign(i + 1, 1);
+            for (int j = 1; j < i; ++j) {
+                ans[i][j] = ans[i - 1][j - 1] + ans[i - 1][j];
+            }
+        }
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 外层先预分配 `numRows` 个空向量，再用 `ans[i].assign(i + 1, 1)` 一次性分配行大小并填满 `1`，减少反复 `push_back` 的扩容开销。
+- 内层循环条件 `j < i` 既保证了首尾保持 `1`，又保证 `i >= 2` 时才访问 `ans[i - 1]`，不会越界。
+
+### Python 代码
+```python
+class Solution:
+    def generate(self, numRows: int) -> list[list[int]]:
+        ans = []
+        for i in range(numRows):
+            row = [1] * (i + 1)
+            for j in range(1, i):
+                row[j] = ans[i - 1][j - 1] + ans[i - 1][j]
+            ans.append(row)
+        return ans
+```
+**Python 知识点：**
+- 每行通过 `[1] * (i + 1)` 新建一个独立列表，因为整数不可变且每轮都会创建新列表对象，不存在共享引用问题。
+- 当 `i` 为 `0` 或 `1` 时 `range(1, i)` 为空区间，首尾保持 `1` 后直接追加进 `ans`。
+
+## 打家劫舍
+
+**题目描述：** 给定代表沿街房屋金额的非负整数数组 `nums`，如果连续窃取两间相邻的房屋会触发报警，请计算在不触动警报的前提下能够窃取到的最高总金额。
+
+**示例：** `nums = [2, 7, 9, 3, 1]`，输出 `12`（偷取第 1、3、5 间：`2 + 9 + 1 = 12`）。
+
+**解题思路：**
+1. 定义 `dp[i]` 为考虑前 `i` 间房屋能获得的最高金额：不偷当前屋则是 `dp[i - 1]`，偷当前屋则是 `dp[i - 2] + nums[i]`。
+2. 状态转移为 `dp[i] = max(dp[i - 1], dp[i - 2] + nums[i])`。
+3. 每次只用到前两个状态，用两个滚动变量迭代即可在 O(1) 额外空间内完成。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int rob(vector<int>& nums) {
+        int prev2 = 0, prev1 = 0;
+        for (int x : nums) {
+            int cur = max(prev1, prev2 + x);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+};
+```
+**C++ 知识点：**
+- 将 `prev2` 和 `prev1` 都初始化为 `0`，可以把空数组、单元素和两元素边界全部统一进同一段循环里。
+- 范围 `for (int x : nums)` 按值读取金额，不修改原数组。
+
+### Python 代码
+```python
+class Solution:
+    def rob(self, nums: list[int]) -> int:
+        prev2 = prev1 = 0
+        for x in nums:
+            prev2, prev1 = prev1, max(prev1, prev2 + x)
+        return prev1
+```
+**Python 知识点：**
+- 单行滚动更新 `prev2, prev1 = prev1, max(prev1, prev2 + x)` 利用右侧先求值的语义安全覆盖上一轮状态。
+- 所有金额累加都在整型范围内线性推进，额外空间为 O(1)。
+
+## 完全平方数
+
+**题目描述：** 给定正整数 `n`，返回和为 `n` 的完全平方数的最少数量。完全平方数是可以写成某个整数平方的正整数（如 `1`、`4`、`9`、`16`）。
+
+**示例：** `n = 12`，输出 `3`（`12 = 4 + 4 + 4`）。
+
+**解题思路：**
+1. 把每个完全平方数 `j * j` 看作面额无限的硬币，问题等价于凑出总和 `n` 所需的最少硬币数。
+2. 定义 `dp[i]` 为组成和 `i` 所需的最少完全平方数个数，初始化 `dp[0] = 0`，其余为一个大于 `n` 的上界值（如 `n + 1`）。
+3. 从 `1` 到 `n` 枚举每个和 `i`，内层枚举满足 `j * j <= i` 的 `j`，更新 `dp[i] = min(dp[i], dp[i - j * j] + 1)`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int numSquares(int n) {
+        vector<int> dp(n + 1, n + 1);
+        dp[0] = 0;
+        for (int i = 1; i <= n; ++i) {
+            for (int j = 1; j * j <= i; ++j) {
+                dp[i] = min(dp[i], dp[i - j * j] + 1);
+            }
+        }
+        return dp[n];
+    }
+};
+```
+**C++ 知识点：**
+- 使用 `n + 1`（全由 `1` 组成最多需要 `n` 个）作为无穷大初值，加 `1` 时不会像 `INT_MAX + 1` 那样触发有符号溢出。
+- 判定条件写成 `j * j <= i` 避免浮点开方函数 `sqrt` 可能带来的精度误差；题目保证 `n <= 10^4`，`j * j` 不会溢出 `int`。
+
+### Python 代码
+```python
+class Solution:
+    def numSquares(self, n: int) -> int:
+        dp = [n + 1] * (n + 1)
+        dp[0] = 0
+        for i in range(1, n + 1):
+            j = 1
+            while j * j <= i:
+                dp[i] = min(dp[i], dp[i - j * j] + 1)
+                j += 1
+        return dp[n]
+```
+**Python 知识点：**
+- `[n + 1] * (n + 1)` 用不可变整数初始化一维状态数组，总时间复杂度为 O(n√n)。
+- 因为 `1` 本身就是完全平方数，任何正整数 `n` 都有解，因此最终 `dp[n]` 一定不超过 `n`。
+
+## 零钱兑换
+
+**题目描述：** 给定不同面额的整数数组 `coins` 和非负整数 `amount`，返回凑成总金额 `amount` 所需的最少硬币个数，每种硬币数量无限。如果无法凑出该金额，返回 `-1`。
+
+**示例：** `coins = [1, 2, 5]`，`amount = 11`，输出 `3`（`5 + 5 + 1 = 11`）。
+
+**解题思路：**
+1. 这是典型的完全背包求最小值问题：定义 `dp[x]` 为凑出金额 `x` 所需的最少硬币数。
+2. 初始化 `dp[0] = 0`，其余位置设为不可能到达的上界 `amount + 1`。
+3. 遍历每种硬币 `coin`，内层将金额 `x` 从 `coin` 正序枚举到 `amount`（正序代表同一种硬币可重复使用），更新 `dp[x] = min(dp[x], dp[x - coin] + 1)`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int coinChange(vector<int>& coins, int amount) {
+        vector<int> dp(amount + 1, amount + 1);
+        dp[0] = 0;
+        for (int coin : coins) {
+            for (int x = coin; x <= amount; ++x) {
+                dp[x] = min(dp[x], dp[x - coin] + 1);
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+};
+```
+**C++ 知识点：**
+- 用 `amount + 1` 作为不可达标记，即便全用面额 `1` 的硬币也最多需要 `amount` 枚，因此 `dp[x - coin] + 1` 绝对安全、不会溢出。
+- 完全背包一维优化时，内层循环必须从 `coin` **正序**增长到 `amount`，才能允许一枚硬币被选用多次。
+
+### Python 代码
+```python
+class Solution:
+    def coinChange(self, coins: list[int], amount: int) -> int:
+        dp = [amount + 1] * (amount + 1)
+        dp[0] = 0
+        for coin in coins:
+            for x in range(coin, amount + 1):
+                if dp[x - coin] + 1 < dp[x]:
+                    dp[x] = dp[x - coin] + 1
+        return -1 if dp[amount] > amount else dp[amount]
+```
+**Python 知识点：**
+- 当 `coin > amount` 时 `range(coin, amount + 1)` 为空范围，循环自动跳过，不会越界或破坏 `dp[0]`。
+- 若 `amount == 0`，所有循环体都不执行直接返回 `dp[0] = 0`。
+
+## 单词拆分
+
+**题目描述：** 给定非空字符串 `s` 和字符串列表 `wordDict`，判断是否可以将 `s` 拆分为一个或多个在 `wordDict` 中出现的单词。字典中的单词可以重复使用。
+
+**示例：** `s = "leetcode"`，`wordDict = ["leet", "code"]`，输出 `true`。
+
+**解题思路：**
+1. 把 `wordDict` 放入哈希集合并记录最长单词长度 `maxLen`，以便 O(1) 判断任意子串是否在字典中且限制枚举长度。
+2. 定义 `dp[i]` 表示前缀 `s[0..i - 1]` 能否被成功拆分，初始 `dp[0] = true`。
+3. 枚举结尾位置 `i` 及后缀长度 `len`（不超过 `min(i, maxLen)`）：只要 `dp[i - len]` 为真且最后一段子串在字典中，就置 `dp[i] = true` 并立即跳出内层循环。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    bool wordBreak(string s, vector<string>& wordDict) {
+        unordered_set<string_view> dict;
+        int maxLen = 0;
+        for (const string& w : wordDict) {
+            dict.insert(w);
+            maxLen = max(maxLen, static_cast<int>(w.size()));
+        }
+        int n = s.size();
+        vector<bool> dp(n + 1, false);
+        dp[0] = true;
+        string_view sv(s);
+        for (int i = 1; i <= n; ++i) {
+            for (int len = 1; len <= maxLen && len <= i; ++len) {
+                if (dp[i - len] && dict.contains(sv.substr(i - len, len))) {
+                    dp[i] = true;
+                    break;
+                }
+            }
+        }
+        return dp[n];
+    }
+};
+```
+**C++ 知识点：**
+- 使用 `std::string_view` 作为集合键和 `sv.substr(...)` 视图切片，全程不分配临时 `string` 对象；集合元素指向传入的 `wordDict`，在函数执行期间生命周期有效。
+- `unordered_set::contains` 为 C++20 特性；配合 `maxLen` 上界，内层最多检查字典最长单词长度次。
+
+### Python 代码
+```python
+class Solution:
+    def wordBreak(self, s: str, wordDict: list[str]) -> bool:
+        word_set = set(wordDict)
+        max_len = max((len(w) for w in word_set), default=0)
+        n = len(s)
+        dp = [False] * (n + 1)
+        dp[0] = True
+        for i in range(1, n + 1):
+            for length in range(1, min(i, max_len) + 1):
+                if dp[i - length] and s[i - length : i] in word_set:
+                    dp[i] = True
+                    break
+        return dp[n]
+```
+**Python 知识点：**
+- 先用 `set(wordDict)` 去重并让成员查询降为平均 O(1)；`max(..., default=0)` 也能安全应对空字典输入。
+- 一旦某个 `length` 让 `dp[i]` 成立就立即 `break`，避免多余的字符串切片。
+
+## 最长递增子序列
+
+**题目描述：** 给定整数数组 `nums`，返回其中最长严格递增子序列（LIS）的长度。子序列不要求在原数组中连续，但必须保持相对先后顺序。
+
+**示例：** `nums = [10, 9, 2, 5, 3, 7, 101, 18]`，输出 `4`（对应子序列 `[2, 3, 7, 101]`）。
+
+**解题思路：**
+1. 维护数组 `tails`，其中 `tails[k]` 记录目前已知长度为 `k + 1` 的严格递增子序列中最小的结尾元素；可以证明 `tails` 始终严格递增。
+2. 遍历每个数 `x`，在 `tails` 中二分查找第一个大于或等于 `x` 的位置。
+3. 若该位置存在，用 `x` 替换它以降低对应长度的结尾门限；若 `x` 大于 `tails` 所有元素，就追加到末尾使最长长度加一。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int lengthOfLIS(vector<int>& nums) {
+        vector<int> tails;
+        for (int x : nums) {
+            auto it = lower_bound(tails.begin(), tails.end(), x);
+            if (it == tails.end()) tails.push_back(x);
+            else *it = x;
+        }
+        return tails.size();
+    }
+};
+```
+**C++ 知识点：**
+- `std::lower_bound` 找的是第一个 `>= x` 的元素；对于严格递增序列必须替换第一个 `>= x` 的位置（若求非递减子序列才换用 `upper_bound`）。
+- 算法时间复杂度为 O(n log n)；`tails` 最终保存的长度准确，但数组内容本身未必是一条真实合法的子序列。
+
+### Python 代码
+```python
+class Solution:
+    def lengthOfLIS(self, nums: list[int]) -> int:
+        tails = []
+        for x in nums:
+            idx = bisect.bisect_left(tails, x)
+            if idx == len(tails):
+                tails.append(x)
+            else:
+                tails[idx] = x
+        return len(tails)
+```
+**Python 知识点：**
+- `bisect.bisect_left` 底层使用 C 实现的二分查找，查找第一个 `>= x` 的插入下标；独立运行需先 `import bisect`。
+- 每轮只维护并修改单个列表 `tails`，不需要 O(n²) 的双重循环状态表。
+
+## 乘积最大子数组
+
+**题目描述：** 给定整数数组 `nums`，请找出数组中乘积最大的非空连续子数组，并返回该乘积。数组可包含正数、负数和 `0`。
+
+**示例：** `nums = [2, 3, -2, 4]`，输出 `6`（对应子数组 `[2, 3]`）。
+
+**解题思路：**
+1. 乘法中遇到负数会使最大值与最小值互换，因此以当前位置结尾的子数组必须同时维护最大乘积 `curMax` 和最小乘积 `curMin`。
+2. 扫描到元素 `x` 时，若 `x < 0` 先交换 `curMax` 与 `curMin`，确保乘上负数后的大小方向正确。
+3. 再更新 `curMax = max(x, curMax * x)` 与 `curMin = min(x, curMin * x)`，并同步刷新全局答案。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int maxProduct(vector<int>& nums) {
+        long long curMax = nums[0], curMin = nums[0], ans = nums[0];
+        for (size_t i = 1; i < nums.size(); ++i) {
+            long long x = nums[i];
+            if (x < 0) swap(curMax, curMin);
+            curMax = max(x, curMax * x);
+            curMin = min(x, curMin * x);
+            ans = max(ans, curMax);
+        }
+        return static_cast<int>(ans);
+    }
+};
+```
+**C++ 知识点：**
+- 使用 `long long` 保存中间乘积，避免某些包含连续负数的中途状态超出 32 位 `int` 范围后触发有符号溢出。
+- 遇到 `0` 时，`curMax` 和 `curMin` 都会与 `0` 归零；下一轮 `max(x, 0)` 会自然从下一个元素重新开始计算。
+
+### Python 代码
+```python
+class Solution:
+    def maxProduct(self, nums: list[int]) -> int:
+        cur_max = cur_min = ans = nums[0]
+        for x in nums[1:]:
+            if x < 0:
+                cur_max, cur_min = cur_min, cur_max
+            cur_max = max(x, cur_max * x)
+            cur_min = min(x, cur_min * x)
+            ans = max(ans, cur_max)
+        return ans
+```
+**Python 知识点：**
+- `cur_max, cur_min = cur_min, cur_max` 直接完成交换；若不先交换，就必须暂存旧 `cur_max` 才能正确更新 `cur_min`。
+- Python 整数任意精度，无需担心中间子数组乘积在符号翻转前短暂变大。
+
+## 分割等和子集
+
+**题目描述：** 给定仅包含正整数的非空数组 `nums`，判断是否可以将该数组分割成两个子集，使得两个子集的元素和相等。
+
+**示例：** `nums = [1, 5, 11, 5]`，输出 `true`（可拆分为 `[1, 5, 5]` 与 `[11]`）。
+
+**解题思路：**
+1. 若总和 `sum` 为奇数，不可能平分，直接返回 `false`；否则问题转化为能否从数组中挑出若干元素，使它们的和恰好等于 `target = sum / 2`。
+2. 这是一个 0-1 背包可行性判定：用布尔数组 `dp[j]` 表示能否凑出和 `j`，初始 `dp[0] = true`。
+3. 遍历每个数 `x`，内层将容量 `j` 从 `target` **倒序**枚举到 `x`，更新 `dp[j] = dp[j] || dp[j - x]`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    bool canPartition(vector<int>& nums) {
+        int sum = accumulate(nums.begin(), nums.end(), 0);
+        if (sum % 2 == 1) return false;
+        int target = sum / 2;
+        vector<bool> dp(target + 1, false);
+        dp[0] = true;
+        for (int x : nums) {
+            if (x > target) return false;
+            for (int j = target; j >= x; --j) {
+                dp[j] = dp[j] || dp[j - x];
+            }
+            if (dp[target]) return true;
+        }
+        return dp[target];
+    }
+};
+```
+**C++ 知识点：**
+- 0-1 背包压缩为一维数组时内层必须**倒序**枚举 `j`，防止同一个元素 `x` 在同一轮内被重复叠加多次。
+- `if (x > target) return false;` 提前排除单个元素已超出一半总和的无解情况；一旦 `dp[target]` 成真也可立即早停。
+
+### Python 代码
+```python
+class Solution:
+    def canPartition(self, nums: list[int]) -> bool:
+        total = sum(nums)
+        if total % 2 == 1:
+            return False
+        target = total // 2
+        dp = [False] * (target + 1)
+        dp[0] = True
+        for x in nums:
+            if x > target:
+                return False
+            for j in range(target, x - 1, -1):
+                if dp[j - x]:
+                    dp[j] = True
+            if dp[target]:
+                return True
+        return dp[target]
+```
+**Python 知识点：**
+- `range(target, x - 1, -1)` 闭区间包含 `x`、不含 `x - 1`，保证从大到小更新到 `j = x`。
+- 只有 `dp[j - x]` 为真时才写入 `dp[j] = True`，比每轮做布尔或运算更直观。
+
+## 最长有效括号
+
+**题目描述：** 给定只包含 `'('` 和 `')'` 的字符串 `s`，找出并返回格式正确且连续的最长有效括号子串的长度。
+
+**示例：** `s = ")()())"`，输出 `4`（对应子串 `"()()"`）。
+
+**解题思路：**
+1. 用栈保存下标，并在栈底预置一个“最后一个未匹配右括号的下标”作为边界哨兵，初始为 `-1`。
+2. 遇到 `'('` 就将当前下标入栈；遇到 `')'` 先弹出栈顶尝试配对。
+3. 弹出后若栈变空，说明这个右括号没有左括号可配，把它自己作为新的边界哨兵入栈；否则用当前下标减去新栈顶下标更新最大长度。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int longestValidParentheses(string s) {
+        stack<int> st;
+        st.push(-1);
+        int n = s.size();
+        int ans = 0;
+        for (int i = 0; i < n; ++i) {
+            if (s[i] == '(') {
+                st.push(i);
+            } else {
+                st.pop();
+                if (st.empty()) {
+                    st.push(i);
+                } else {
+                    ans = max(ans, i - st.top());
+                }
+            }
+        }
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 栈底始终保留一个无法匹配的边界下标（初始 `-1` 或最近一个未匹配的 `')'` 下标），使得任意一段完整匹配后都能直接用 `i - st.top()` 算出长度。
+- 每次遇到 `')'` 都会先 `pop()`，再根据栈是否空决定是“补新哨兵”还是“算长度”，避免把未匹配的右括号和旧边界混在一起。
+
+### Python 代码
+```python
+class Solution:
+    def longestValidParentheses(self, s: str) -> int:
+        st = [-1]
+        ans = 0
+        for i, ch in enumerate(s):
+            if ch == "(":
+                st.append(i)
+            else:
+                st.pop()
+                if not st:
+                    st.append(i)
+                else:
+                    ans = max(ans, i - st[-1])
+        return ans
+```
+**Python 知识点：**
+- 列表 `st = [-1]` 兼顾栈与哨兵边界，空字符串时循环不执行，直接返回 `0`。
+- 每个下标至多入栈一次、出栈一次，时间和空间复杂度均为 O(n)。
+
+## 不同路径
+
+**题目描述：** 机器人位于 `m × n` 网格的左上角，每次只能向下或向右移动一步。请计算它到达网格右下角共有多少条不同路径。
+
+**示例：** `m = 3`，`n = 7`，输出 `28`。
+
+**解题思路：**
+1. 到达格子 `(i, j)` 只能来自上方 `(i - 1, j)` 或左方 `(i, j - 1)`，状态转移为 `dp[i][j] = dp[i - 1][j] + dp[i][j - 1]`。
+2. 第一行和第一列全只有 `1` 条路径。
+3. 使用一维滚动数组 `dp[n]` 全部初始化为 `1`（对应第 0 行），随后每行从左向右原地累加 `dp[j] += dp[j - 1]`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int uniquePaths(int m, int n) {
+        vector<int> dp(n, 1);
+        for (int i = 1; i < m; ++i) {
+            for (int j = 1; j < n; ++j) {
+                dp[j] += dp[j - 1];
+            }
+        }
+        return dp[n - 1];
+    }
+};
+```
+**C++ 知识点：**
+- 内层从 `j = 1` 到 `n - 1` 正序更新时，等号右侧的 `dp[j]` 还是上一行的旧值，而 `dp[j - 1]` 已经是当前行刚算出的左侧值。
+- `dp[0]` 在所有行始终保持 `1`，恰好对应第一列只有向下走一条路径的边界。
+
+### Python 代码
+```python
+class Solution:
+    def uniquePaths(self, m: int, n: int) -> int:
+        dp = [1] * n
+        for _ in range(1, m):
+            for j in range(1, n):
+                dp[j] += dp[j - 1]
+        return dp[-1]
+```
+**Python 知识点：**
+- 当 `m == 1` 或 `n == 1` 时内层循环不会修改列表，直接返回 `dp[-1] = 1`。
+- 空间复杂度由二维 O(mn) 降到一维 O(n)（如果按 `min(m, n)` 选滚动方向还可进一步降到 O(min(m, n))）。
+
+## 最小路径和
+
+**题目描述：** 给定包含非负整数的 `m × n` 网格 `grid`，找出一条从左上角到右下角的路径，使路径上所有数字总和最小。每次只能向下或向右移动一步。
+
+**示例：** `grid = [[1, 3, 1], [1, 5, 1], [4, 2, 1]]`，输出 `7`（路径为 `1 → 3 → 1 → 1 → 1`）。
+
+**解题思路：**
+1. 状态转移为 `dp[i][j] = min(dp[i - 1][j], dp[i][j - 1]) + grid[i][j]`。
+2. 用一维数组 `dp[n]` 滚动：先累加第 0 行的前缀和作为初值。
+3. 随后逐行处理第 `i` 行：先更新最左列 `dp[0] += grid[i][0]`，再从 `j = 1` 向右更新 `dp[j] = min(dp[j], dp[j - 1]) + grid[i][j]`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int minPathSum(vector<vector<int>>& grid) {
+        int m = grid.size(), n = grid[0].size();
+        vector<int> dp(n, 0);
+        dp[0] = grid[0][0];
+        for (int j = 1; j < n; ++j) dp[j] = dp[j - 1] + grid[0][j];
+        for (int i = 1; i < m; ++i) {
+            dp[0] += grid[i][0];
+            for (int j = 1; j < n; ++j) {
+                dp[j] = min(dp[j], dp[j - 1]) + grid[i][j];
+            }
+        }
+        return dp[n - 1];
+    }
+};
+```
+**C++ 知识点：**
+- 与原地改写 `grid` 相比，独立使用一维数组 `dp` 不会污染调用方传入的矩阵，额外空间也只有 O(n)。
+- 首行和每行第 0 列分别只有唯一前驱（左侧或上方），单独处理后内部列就能直接复用同一条转移式。
+
+### Python 代码
+```python
+class Solution:
+    def minPathSum(self, grid: list[list[int]]) -> int:
+        m, n = len(grid), len(grid[0])
+        dp = [0] * n
+        dp[0] = grid[0][0]
+        for j in range(1, n):
+            dp[j] = dp[j - 1] + grid[0][j]
+        for i in range(1, m):
+            dp[0] += grid[i][0]
+            for j in range(1, n):
+                dp[j] = min(dp[j], dp[j - 1]) + grid[i][j]
+        return dp[-1]
+```
+**Python 知识点：**
+- 内层更新前 `dp[j]` 仍存储上一行同列结果，`dp[j - 1]` 则是当前行前一列结果，因此正序遍历即可安全就地滚动。
+- 对于 `1 × 1` 网格，`range(1, 1)` 均为空范围，函数直接返回 `dp[-1] = grid[0][0]`。
+
+## 最长回文子串
+
+**题目描述：** 给定非空字符串 `s`，找出并返回 `s` 中最长的回文子串；如果存在多个相同最大长度的回文子串，返回其中任意一个。
+
+**示例：** `s = "babad"`，输出 `"bab"`（`"aba"` 同样有效）。
+
+**解题思路：**
+1. 回文串必然关于中心对称：奇数长度以单个字符为中心，偶数长度以两个相邻字符的间隙为中心。
+2. 对每个下标 `i`，分别从 `(i, i)` 和 `(i, i + 1)` 向左右两侧同时扩展，直到越界或字符不等。
+3. 当扩展停止时，合法回文区间为 `(l + 1, r - 1)`，长度为 `r - l - 1`，用它更新最长子串起点与长度。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    string longestPalindrome(string s) {
+        int n = s.size();
+        int bestStart = 0, bestLen = 1;
+        auto expand = [&](int l, int r) {
+            while (l >= 0 && r < n && s[l] == s[r]) {
+                --l;
+                ++r;
+            }
+            int len = r - l - 1;
+            if (len > bestLen) {
+                bestLen = len;
+                bestStart = l + 1;
+            }
+        };
+        for (int i = 0; i < n; ++i) {
+            expand(i, i);
+            expand(i, i + 1);
+        }
+        return s.substr(bestStart, bestLen);
+    }
+};
+```
+**C++ 知识点：**
+- 中心扩展只需记录 `bestStart` 和 `bestLen`，最后调用一次 `s.substr(bestStart, bestLen)` 截取，避免每次发现更长回文都生成新字符串。
+- 相比二维区间 DP，中心扩展把额外空间从 O(n²) 降到了 O(1)。
+
+### Python 代码
+```python
+class Solution:
+    def longestPalindrome(self, s: str) -> str:
+        n = len(s)
+        best_start, best_len = 0, 1
+
+        def expand(l: int, r: int) -> None:
+            nonlocal best_start, best_len
+            while l >= 0 and r < n and s[l] == s[r]:
+                l -= 1
+                r += 1
+            length = r - l - 1
+            if length > best_len:
+                best_len = length
+                best_start = l + 1
+
+        for i in range(n):
+            expand(i, i)
+            expand(i, i + 1)
+        return s[best_start : best_start + best_len]
+```
+**Python 知识点：**
+- 嵌套函数 `expand` 修改外层整型变量 `best_start`、`best_len` 前必须声明 `nonlocal`，否则会在局部作用域创建同名新变量。
+- 当字符不相等退出循环后，`l` 和 `r` 都多走了一步，所以真实长度是 `r - l - 1` 而非 `r - l + 1`。
+
+## 最长公共子序列
+
+**题目描述：** 给定两个字符串 `text1` 和 `text2`，返回它们最长公共子序列（LCS）的长度；不存在公共子序列时返回 `0`。子序列可以不连续，但相对顺序不能改变。
+
+**示例：** `text1 = "abcde"`，`text2 = "ace"`，输出 `3`（对应公共子序列 `"ace"`）。
+
+**解题思路：**
+1. 经典二维状态 `dp[i][j]` 表示 `text1` 前 `i` 个字符与 `text2` 前 `j` 个字符的最长公共子序列长度。
+2. 若当前字符相等，则 `dp[i][j] = dp[i - 1][j - 1] + 1`；否则取上方或左方的较大值 `max(dp[i - 1][j], dp[i][j - 1])`。
+3. 为了把空间压到 O(min(m, n))，确保较短串作为内层列宽，并用变量 `prevDiag` 暂存刚被覆盖前的左上角 `dp[i - 1][j - 1]`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int longestCommonSubsequence(string text1, string text2) {
+        if (text1.size() < text2.size()) swap(text1, text2);
+        int m = text1.size(), n = text2.size();
+        vector<int> dp(n + 1, 0);
+        for (int i = 1; i <= m; ++i) {
+            int prevDiag = 0;
+            for (int j = 1; j <= n; ++j) {
+                int up = dp[j];
+                if (text1[i - 1] == text2[j - 1]) {
+                    dp[j] = prevDiag + 1;
+                } else {
+                    dp[j] = max(dp[j], dp[j - 1]);
+                }
+                prevDiag = up;
+            }
+        }
+        return dp[n];
+    }
+};
+```
+**C++ 知识点：**
+- 更新 `dp[j]` 前先用 `up` 保存旧的 `dp[j]`（即上一行同列），并在本列结束时赋给 `prevDiag` 供下一列 `j + 1` 当作左上角使用。
+- 长度补了一列 `0` 哨兵（`dp` 大小 `n + 1`），把空前缀边界自然融入转移方程中。
+
+### Python 代码
+```python
+class Solution:
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        if len(text1) < len(text2):
+            text1, text2 = text2, text1
+        dp = [0] * (len(text2) + 1)
+        for ch1 in text1:
+            prev_diag = 0
+            for j, ch2 in enumerate(text2, 1):
+                up = dp[j]
+                if ch1 == ch2:
+                    dp[j] = prev_diag + 1
+                else:
+                    dp[j] = max(dp[j], dp[j - 1])
+                prev_diag = up
+        return dp[-1]
+```
+**Python 知识点：**
+- `enumerate(text2, 1)` 让字符遍历的下标从 `1` 开始，与一维 `dp` 数组的哨兵下标 `0` 对齐。
+- 较短字符串始终放在内层，使额外空间复杂度保持为 O(min(m, n))。
+
+## 编辑距离
+
+**题目描述：** 给定两个字符串 `word1` 和 `word2`，每次操作可以插入、删除或替换一个字符，请计算并返回将 `word1` 转换成 `word2` 所需的最少操作数。
+
+**示例：** `word1 = "horse"`，`word2 = "ros"`，输出 `3`（`horse → rorse → rose → ros`）。
+
+**解题思路：**
+1. 定义 `dp[i][j]` 为把 `word1` 前 `i` 个字符变换成 `word2` 前 `j` 个字符的最少操作数。
+2. 当 `word1[i - 1] == word2[j - 1]` 时无需操作，`dp[i][j] = dp[i - 1][j - 1]`；否则从删除 `dp[i - 1][j]`、插入 `dp[i][j - 1]`、替换 `dp[i - 1][j - 1]` 三者取最小值加一。
+3. 借助编辑距离的对称性令较短串作为内层维，用一维滚动数组加上 `prevDiag` 暂存左上角状态。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int minDistance(string word1, string word2) {
+        if (word1.size() < word2.size()) swap(word1, word2);
+        int m = word1.size(), n = word2.size();
+        vector<int> dp(n + 1);
+        iota(dp.begin(), dp.end(), 0);
+        for (int i = 1; i <= m; ++i) {
+            int prevDiag = dp[0];
+            dp[0] = i;
+            for (int j = 1; j <= n; ++j) {
+                int up = dp[j];
+                if (word1[i - 1] == word2[j - 1]) {
+                    dp[j] = prevDiag;
+                } else {
+                    dp[j] = 1 + min({up, dp[j - 1], prevDiag});
+                }
+                prevDiag = up;
+            }
+        }
+        return dp[n];
+    }
+};
+```
+**C++ 知识点：**
+- `std::iota(dp.begin(), dp.end(), 0)` 快速把第 0 行初始化为 `0, 1, ..., n`（对应空串插入到前缀 `j` 的次数）。
+- 每行开始前先保存旧 `dp[0]` 到 `prevDiag`，再把 `dp[0]` 设成 `i`（对应把长度 `i` 的前缀全部删空）。
+
+### Python 代码
+```python
+class Solution:
+    def minDistance(self, word1: str, word2: str) -> int:
+        if len(word1) < len(word2):
+            word1, word2 = word2, word1
+        m, n = len(word1), len(word2)
+        dp = list(range(n + 1))
+        for i in range(1, m + 1):
+            prev_diag = dp[0]
+            dp[0] = i
+            for j in range(1, n + 1):
+                up = dp[j]
+                if word1[i - 1] == word2[j - 1]:
+                    dp[j] = prev_diag
+                else:
+                    dp[j] = 1 + min(up, dp[j - 1], prev_diag)
+                prev_diag = up
+        return dp[n]
+```
+**Python 知识点：**
+- `list(range(n + 1))` 直接构造初值序列；Python 内置 `min(...)` 可直接接收三个参数，不必先装进容器。
+- 编辑距离满足对称性（在一方插入等价于另一方删除），因此交换较短串作为内层不改变结果。
+
+## 只出现一次的数字
+
+**题目描述：** 给定非空整数数组 `nums`，除了某个元素只出现一次外，其余每个元素都恰好出现两次。请找出那个只出现一次的元素，要求时间复杂度 O(n) 且只使用 O(1) 额外空间。
+
+**示例：** `nums = [4, 1, 2, 1, 2]`，输出 `4`。
+
+**解题思路：**
+1. 利用按位异或的性质：任何数与自身异或结果为 `0`（`x ^ x = 0`），与 `0` 异或仍为自身（`x ^ 0 = x`）。
+2. 异或运算满足交换律和结合律，顺序不影响最终结果。
+3. 把数组中所有元素依次异或起来，成对数字相互抵消，最后留下的就是唯一只出现一次的数。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int singleNumber(vector<int>& nums) {
+        int ans = 0;
+        for (int x : nums) ans ^= x;
+        return ans;
+    }
+};
+```
+**C++ 知识点：**
+- 按位异或逐比特独立运算，不会产生加法累加时的进位与整数溢出风险。
+- 初值设为 `0` 作为异或单位元，即使唯一元素是 `0` 也能准确保留。
+
+### Python 代码
+```python
+class Solution:
+    def singleNumber(self, nums: list[int]) -> int:
+        ans = 0
+        for x in nums:
+            ans ^= x
+        return ans
+```
+**Python 知识点：**
+- Python 整数使用补码概念无限位宽进行按位异或，正负数混合成对同样能够完全抵消。
+- 也可借助 `functools.reduce(operator.xor, nums)` 写在一行，循环写法在可读性和常数开销上更直白。
+
+## 多数元素
+
+**题目描述：** 给定长度为 `n` 的非空整数数组 `nums`，其中必存在一个出现次数严格大于 `⌊n / 2⌋` 的多数元素。请以 O(n) 时间和 O(1) 空间找出并返回该元素。
+
+**示例：** `nums = [2, 2, 1, 1, 1, 2, 2]`，输出 `2`。
+
+**解题思路：**
+1. 使用 Boyer-Moore 投票算法：维护候选众数 `candidate` 与净票数 `count`。
+2. 遍历每个元素时，若 `count == 0` 就把当前元素设为新的候选；若当前元素等于候选则 `count` 加一，否则减一。
+3. 因为多数元素的频次超过一半，每当一个非众数与一个众数相互抵消后，剩余元素中多数元素依然过半，最终留下的必然是它。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int majorityElement(vector<int>& nums) {
+        int candidate = 0, count = 0;
+        for (int x : nums) {
+            if (count == 0) candidate = x;
+            count += (x == candidate) ? 1 : -1;
+        }
+        return candidate;
+    }
+};
+```
+**C++ 知识点：**
+- 该算法依赖题目保证“多数元素一定存在”；若题目不作此保证，最后还需额外遍历一遍数组验证 `candidate` 出现次数是否确实过半。
+- 只维护两个整型局部状态，不需要排序或哈希表，额外空间严格为 O(1)。
+
+### Python 代码
+```python
+class Solution:
+    def majorityElement(self, nums: list[int]) -> int:
+        candidate = 0
+        count = 0
+        for x in nums:
+            if count == 0:
+                candidate = x
+            count += 1 if x == candidate else -1
+        return candidate
+```
+**Python 知识点：**
+- 条件表达式 `1 if x == candidate else -1` 在更新票数前已经完成候选人切换，保证新候选人首票记为 `+1`。
+- 相比 `collections.Counter` 需要 O(n) 额外空间，投票法在一次遍历内以 O(1) 空间得出结果。
+
+## 颜色分类
+
+**题目描述：** 给定只包含 `0`、`1`、`2` 三种整数的数组 `nums`（分别代表红、白、蓝），请原地将数组排序，使相同颜色相邻并按红、白、蓝顺序排列。不能调用库排序函数。
+
+**示例：** `nums = [2, 0, 2, 1, 1, 0]`，原地修改为 `[0, 0, 1, 1, 2, 2]`。
+
+**解题思路：**
+1. 用荷兰国旗三指针在单趟遍历中划分出三段区间：`[0, p0)` 全为 `0`，`[p0, cur)` 全为 `1`，`(p2, n - 1]` 全为 `2`。
+2. 遇到 `0` 时与 `p0` 位置交换，并同时右移 `p0` 和 `cur`（因为从 `p0` 换过来的只能是已经检查过的 `1` 或自身）。
+3. 遇到 `2` 时与 `p2` 位置交换并只左移 `p2`，`cur` 停在原地继续检查刚换过来的元素；遇到 `1` 直接右移 `cur`。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    void sortColors(vector<int>& nums) {
+        int p0 = 0, cur = 0, p2 = static_cast<int>(nums.size()) - 1;
+        while (cur <= p2) {
+            if (nums[cur] == 0) {
+                swap(nums[p0++], nums[cur++]);
+            } else if (nums[cur] == 2) {
+                swap(nums[cur], nums[p2--]);
+            } else {
+                ++cur;
+            }
+        }
+    }
+};
+```
+**C++ 知识点：**
+- 循环条件写成 `cur <= p2` 而非 `cur < p2`，因为 `cur == p2` 时该位置元素尚未归类（如可能是 `0`）。
+- 交换 `nums[cur]` 和 `nums[p2]` 后不递增 `cur`，避免漏检从右端换来的值。
+
+### Python 代码
+```python
+class Solution:
+    def sortColors(self, nums: list[int]) -> None:
+        p0, cur, p2 = 0, 0, len(nums) - 1
+        while cur <= p2:
+            if nums[cur] == 0:
+                nums[p0], nums[cur] = nums[cur], nums[p0]
+                p0 += 1
+                cur += 1
+            elif nums[cur] == 2:
+                nums[cur], nums[p2] = nums[p2], nums[cur]
+                p2 -= 1
+            else:
+                cur += 1
+```
+**Python 知识点：**
+- 原地修改列表元素并返回 `None`，对应题目禁止另建数组和调用内置排序的要求。
+- 即使 `p0 == cur` 发生在自身位置，`nums[p0], nums[cur] = nums[cur], nums[p0]` 也是合法且幂等的。
+
+## 下一个排列
+
+**题目描述：** 给定整数数组 `nums`，请原地将它重排为字典序上的下一个更大排列。如果当前已经是最大排列，则重排为最小排列（即整体升序），只能使用常数额外空间。
+
+**示例：** `nums = [1, 2, 3]` 原地变为 `[1, 3, 2]`；`nums = [3, 2, 1]` 变为 `[1, 2, 3]`。
+
+**解题思路：**
+1. 从右向左找第一个满足 `nums[i] < nums[i + 1]` 的拐点 `i`；此时 `i` 右侧的子数组一定是降序的。
+2. 若找到这样的 `i`，再从右向左找到第一个严格大于 `nums[i]` 的元素 `nums[j]` 并交换二者（交换后右侧依然保持降序）。
+3. 将 `i + 1` 到末尾区间原地反转成升序，使其构成最小增量；若未找到 `i`（原数组整体降序），直接反转整个数组。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    void nextPermutation(vector<int>& nums) {
+        int n = nums.size();
+        int i = n - 2;
+        while (i >= 0 && nums[i] >= nums[i + 1]) --i;
+        if (i >= 0) {
+            int j = n - 1;
+            while (nums[j] <= nums[i]) --j;
+            swap(nums[i], nums[j]);
+        }
+        reverse(nums.begin() + i + 1, nums.end());
+    }
+};
+```
+**C++ 知识点：**
+- 找拐点和找更大值时比较都带上等号（`>=` 和 `<=`），确保跳过相等元素，从而真正让排列字典序严格增大。
+- 当整个数组降序时 `i` 会减到 `-1`，此时 `nums.begin() + (-1) + 1` 正好等于 `nums.begin()`，一步反转即回到最小排列。
+
+### Python 代码
+```python
+class Solution:
+    def nextPermutation(self, nums: list[int]) -> None:
+        n = len(nums)
+        i = n - 2
+        while i >= 0 and nums[i] >= nums[i + 1]:
+            i -= 1
+        if i >= 0:
+            j = n - 1
+            while nums[j] <= nums[i]:
+                j -= 1
+            nums[i], nums[j] = nums[j], nums[i]
+        l, r = i + 1, n - 1
+        while l < r:
+            nums[l], nums[r] = nums[r], nums[l]
+            l += 1
+            r -= 1
+```
+**Python 知识点：**
+- 后半段反转用双指针原地交换而不是切片赋值 `nums[i + 1:] = reversed(...)`，从而不分配临时反转列表，严格满足 O(1) 额外空间。
+- 对 `n == 1` 的输入，`i = -1` 跳过前两步，双指针 `l = 0, r = 0` 不进入循环，保持数组不变。
+
+## 寻找重复数
+
+**题目描述：** 给定包含 `n + 1` 个整数的数组 `nums`，其中每个数字都在 `1` 到 `n` 之间，因此至少存在一个重复整数（题目保证只有一个重复数字，但它可能重复多次）。在不修改数组且只使用 O(1) 额外空间的前提下找出该重复数。
+
+**示例：** `nums = [1, 3, 4, 2, 2]`，输出 `2`。
+
+**解题思路：**
+1. 把每个下标 `i` 看作指向下标 `nums[i]` 的有向边：由于所有值落在 `[1, n]`，下标 `0` 只有出度没有入度，而重复值会对应多条边指向同一个节点，因此从 `0` 出发必然进入一个环，环入口就是重复数字。
+2. 用 Floyd 判圈算法：慢指针每次走一步 `slow = nums[slow]`，快指针每次走两步 `fast = nums[nums[fast]]`，直到两指针首次相遇。
+3. 把慢指针放回起点 `0`，两指针改以相同步长每次走一步，再次相遇的位置即为环入口（重复数字）。
+
+### C++ 代码
+```cpp
+class Solution {
+public:
+    int findDuplicate(vector<int>& nums) {
+        int slow = 0, fast = 0;
+        do {
+            slow = nums[slow];
+            fast = nums[nums[fast]];
+        } while (slow != fast);
+        slow = 0;
+        while (slow != fast) {
+            slow = nums[slow];
+            fast = nums[fast];
+        }
+        return slow;
+    }
+};
+```
+**C++ 知识点：**
+- 第一阶段必须使用 `do ... while` 先走一步再判断，因为 `slow` 和 `fast` 最初都停在起点 `0`。
+- 数组元素与下标等价于隐式链表指针，全程只读访问 `nums`，既不修改原数组也没有任何额外存储。
+
+### Python 代码
+```python
+class Solution:
+    def findDuplicate(self, nums: list[int]) -> int:
+        slow = fast = 0
+        while True:
+            slow = nums[slow]
+            fast = nums[nums[fast]]
+            if slow == fast:
+                break
+        slow = 0
+        while slow != fast:
+            slow = nums[slow]
+            fast = nums[fast]
+        return slow
+```
+**Python 知识点：**
+- Python 没有 `do ... while` 语法，用 `while True` 配合先走后 `break` 实现等价的第一阶段相遇检测。
+- 下标 `0` 永不在环上（因为值域从 `1` 开始），保证了环入口唯一对应数组中重复出现的值。

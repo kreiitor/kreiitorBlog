@@ -8,6 +8,7 @@ tags:
   - 工程化
   - 项目复盘
 draft: false
+category: knowledge
 cover: /covers/post-code-algorithm.svg
 featured: true
 ---

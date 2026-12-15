@@ -5,7 +5,7 @@ pubDate: 2026-06-04
 updatedDate: 2026-10-26
 tags:
   - "学术"
-  - "文献阅读"
+  - "论文阅读"
   - "效率"
 category: knowledge
 cover: /covers/post-reading-notes.svg

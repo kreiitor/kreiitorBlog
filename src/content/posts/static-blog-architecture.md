@@ -8,6 +8,7 @@ tags:
   - 静态站点
   - 工程化
 draft: false
+category: knowledge
 cover: /covers/post-astro.svg
 featured: true
 ---

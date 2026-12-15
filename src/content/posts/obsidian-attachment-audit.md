@@ -2,6 +2,7 @@
 title: "Obsidian 附件管理与审计"
 description: "整理 Obsidian 附件目录、命名与引用检查规则，以及避免断链和重复后缀的审计方法。"
 pubDate: 2026-10-26
+updatedDate: 2026-12-16
 tags:
   - "Obsidian"
   - "知识管理"
@@ -13,7 +14,7 @@ draft: true
 
 ## 推荐配置规则
 
-以 Obsidian 的 `attachment-management` 插件配置为例，建议将附件规则固定为“按笔记名分目录、保留原始文件名、关闭自动重命名”：
+以 Obsidian 的 [attachment-management](https://github.com/trganda/obsidian-attachment-management) 插件配置为例（配置文件位于 `.obsidian/plugins/obsidian-attachment-management/data.json`），建议将附件规则固定为“按笔记名分目录、保留原始文件名、关闭自动重命名”：
 
 | 配置项 | 推荐值 |
 | --- | --- |
@@ -73,4 +74,4 @@ draft: true
    对待清理列表按来源（例如课程截图、论文附图、早期笔记配图、本地参考 PDF）分组抽查，尤其单独确认大体积 PDF 是否仍需要在相关笔记中补充链接。
 
 4. **不要批量重命名已稳定引用的历史附件**
-   对已经带有多重日期后缀、但仍在笔记或 PDF 批注中被正常引用的旧文件，建议保留现状，只在增量内容上严格执行新规则；批量改名容易波及大量 Markdown 链接和外部批注索引。
+   对已经带有多重日期后缀、但仍在笔记或 PDF 批注中被正常引用的旧文件，建议保留现状，只在增量内容上严格执行新规则；批量改名容易波及大量 Markdown 链接和外部批注索引。PDF 阅读与双向高亮工作流可配合参考 [Obsidian PDF 阅读与批注最佳实践](/blog/obsidian-pdf-annotation-guide/)。
